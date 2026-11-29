@@ -1,6 +1,16 @@
 import { DEFAULT_SITE_DATA } from "./default-data.js";
 
-let siteData = structuredClone(DEFAULT_SITE_DATA);
+const DEFAULT_SPLASH = {
+  enabled: true,
+  title: "Dr. Yusuf ERKUL",
+  btnText: "KEŞFET",
+  photoUrl: "giris-foto.png"
+};
+
+let siteData = {
+  ...structuredClone(DEFAULT_SITE_DATA),
+  splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) }
+};
 let currentFilter = "Tümü";
 
 async function loadRemoteData() {
@@ -14,6 +24,7 @@ async function loadRemoteData() {
         ...structuredClone(DEFAULT_SITE_DATA),
         ...remote,
         general: { ...DEFAULT_SITE_DATA.general, ...(remote.general || {}) },
+        splash: { ...DEFAULT_SPLASH, ...(remote.splash || {}) },
         navLabels: { ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
         hero: { ...DEFAULT_SITE_DATA.hero, ...(remote.hero || {}) },
         about: { ...DEFAULT_SITE_DATA.about, ...(remote.about || {}) },
@@ -38,6 +49,7 @@ function renderAll() {
   document.getElementById("drawerBrandText").textContent = siteData.general.brandName;
   document.getElementById("footerNameText").textContent = siteData.general.footerName;
   document.getElementById("footerCityText").textContent = siteData.general.footerCity;
+  renderSplash();
   renderNavigation();
   renderHero();
   renderWorksSection();
@@ -46,6 +58,34 @@ function renderAll() {
   renderAbout();
   renderCustomPages();
   bindNavClicks();
+}
+
+function renderSplash() {
+  const splashEl = document.getElementById("splashScreen");
+  if (!splashEl || splashEl.classList.contains("splash-hide")) return;
+
+  const splash = { ...DEFAULT_SPLASH, ...(siteData.splash || {}) };
+
+  if (splash.enabled === false) {
+    splashEl.remove();
+    document.body.style.overflow = "";
+    return;
+  }
+
+  const photoEl = splashEl.querySelector(".splash-photo");
+  const nameEl = splashEl.querySelector(".splash-name");
+  const btnEl = document.getElementById("enterSiteBtn");
+
+  if (photoEl) {
+    photoEl.src = splash.photoUrl || "giris-foto.png";
+    photoEl.alt = splash.title || siteData.general.brandName;
+  }
+  if (nameEl) {
+    nameEl.textContent = splash.title || "Dr. Yusuf ERKUL";
+  }
+  if (btnEl) {
+    btnEl.innerHTML = `${escapeHtml(splash.btnText || "KEŞFET")} <span aria-hidden="true">&rarr;</span>`;
+  }
 }
 
 function renderNavigation() {

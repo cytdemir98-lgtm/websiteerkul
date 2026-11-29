@@ -75,6 +75,28 @@
           </div>
 
           <div class="panel-card">
+            <div class="card-head-row">
+              <h3>İlk Açılış Karşılama Ekranı</h3>
+              <label class="checkbox-row">
+                <input type="checkbox" id="sEnabled" checked />
+                Karşılama Ekranını Göster
+              </label>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Karşılama Başlığı / İsim</label><input type="text" id="sTitle" placeholder="Dr. Yusuf ERKUL" /></div>
+              <div class="field"><label>Geçiş Butonu Yazısı</label><input type="text" id="sBtnText" placeholder="KEŞFET" /></div>
+            </div>
+            <div class="field"><label>Karşılama Fotoğrafı URL veya Dosya Adı</label><input type="text" id="sPhotoUrl" placeholder="giris-foto.png" /></div>
+            <div class="photo-uploader">
+              <img id="sPhotoPreview" src="giris-foto.png" alt="Karşılama Önizleme" class="photo-preview" />
+              <div>
+                <label class="btn btn-ghost upload-label">Bilgisayardan Yeni Karşılama Fotoğrafı Seç<input type="file" id="sPhotoFile" accept="image/*" hidden /></label>
+                <p class="hint">Seçilen fotoğraf otomatik sıkıştırılır ve Neon veritabanına kaydedilir.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
             <h3>Ana Sayfa Metinleri &amp; Fotoğraf</h3>
             <div class="field"><label>Ana Başlık (&lt;strong&gt;...&lt;/strong&gt; kullanabilirsiniz)</label><textarea id="hLead" rows="2"></textarea></div>
             <div class="field"><label>Paragraflar (Her satır yeni paragraf)</label><textarea id="hParagraphs" rows="6"></textarea></div>

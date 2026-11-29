@@ -49,7 +49,7 @@ main { flex: 1; }
 .hero-grid { width: 100%; max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: clamp(2rem, 5vw, 4.5rem); position: relative; z-index: 3; }
 .hero-content { max-width: 580px; }
 .hero-photo-wrap { display: flex; justify-content: center; align-items: center; }
-.hero-photo { width: 100%; max-width: 440px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center top; border-radius: 12px; border: 1px solid rgba(201, 147, 91, 0.28); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
+.hero-photo { display: block; width: auto; max-width: 100%; height: auto; max-height: 540px; object-fit: contain; border-radius: 12px; border: 1px solid rgba(201, 147, 91, 0.28); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72); }
 .hero-quote-block { display: flex; flex-direction: column; gap: 1.1rem; }
 .hero-lead { font-family: var(--font-display); font-size: clamp(1.9rem, 3.1vw, 2.65rem); font-weight: 400; font-style: italic; line-height: 1.24; color: var(--text-primary); margin-bottom: 0.35rem; }
 .hero-lead strong { font-weight: 600; color: #fff8ee; }
@@ -87,7 +87,7 @@ main { flex: 1; }
 .work-reader { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: clamp(1.75rem, 5vw, 3.5rem); }
 .reader-back { background: none; border: none; color: var(--accent); font-family: var(--font-display); font-size: 1.05rem; cursor: pointer; margin-bottom: 1.75rem; display: inline-flex; align-items: center; gap: 0.4rem; }
 .reader-title { font-family: var(--font-display); font-size: clamp(1.9rem, 3.8vw, 2.75rem); font-weight: 500; line-height: 1.2; margin-bottom: 0.75rem; }
-.reader-cover-img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 8px; margin-top: 1.25rem; border: 1px solid var(--border-subtle); }
+.reader-cover-img { display: block; width: auto; max-width: 100%; height: auto; max-height: 520px; object-fit: contain; border-radius: 8px; margin: 1.25rem auto 0; border: 1px solid var(--border-subtle); }
 .reader-body { margin-top: 2rem; display: flex; flex-direction: column; gap: 1.25rem; font-size: 1.12rem; color: var(--text-secondary); }
 .drop-cap::first-letter { font-family: var(--font-display); float: left; font-size: 3.8rem; line-height: 0.84; padding-right: 0.6rem; padding-top: 0.2rem; color: var(--accent); font-weight: 600; }
 .reader-footer { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
@@ -108,8 +108,8 @@ main { flex: 1; }
 .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2rem; }
 .book-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 1.6rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.1rem; }
 .book-cover { width: 158px; height: 226px; border-radius: 2px 6px 6px 2px; padding: 1.25rem 1rem; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: -6px 8px 20px rgba(0, 0, 0, 0.65), inset 10px 0 18px rgba(0, 0, 0, 0.35); border: 1px solid rgba(201, 147, 91, 0.35); transition: transform var(--transition); overflow: hidden; }
-.book-cover-img-wrap { padding: 0; }
-.book-cover-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.book-cover-img-wrap { width: auto; height: auto; max-width: 190px; max-height: 260px; padding: 0; }
+.book-cover-img-wrap img { width: auto; height: auto; max-width: 100%; max-height: 258px; object-fit: contain; display: block; }
 .book-card:hover .book-cover { transform: translateY(-4px) rotateY(-6deg); }
 .book-cover-author { font-family: var(--font-display); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .book-cover-title { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; line-height: 1.25; color: var(--text-primary); }
@@ -117,12 +117,12 @@ main { flex: 1; }
 .book-info-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; }
 .book-info-meta { font-size: 0.88rem; color: var(--text-muted); }
 
-.custom-page-banner { margin-bottom: 2rem; }
-.custom-page-banner img { width: 100%; max-height: 440px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border-subtle); }
+.custom-page-banner { margin-bottom: 2rem; display: flex; justify-content: center; }
+.custom-page-banner img { display: block; width: auto; max-width: 100%; height: auto; max-height: 520px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border-subtle); }
 .custom-page-body { display: flex; flex-direction: column; gap: 1.25rem; font-size: 1.12rem; color: var(--text-secondary); margin-bottom: 2.5rem; }
 .custom-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
 .custom-item-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1.4rem; display: flex; flex-direction: column; gap: 0.65rem; }
-.custom-item-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; margin-bottom: 0.35rem; }
+.custom-item-img { display: block; width: auto; max-width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 6px; margin: 0 auto 0.35rem; }
 
 .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 4, 3, 0.84); backdrop-filter: blur(6px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
 .modal-card { position: relative; max-width: 600px; width: 100%; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 2.25rem; }
@@ -162,5 +162,5 @@ main { flex: 1; }
 .footer-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 0.75rem; font-family: var(--font-display); font-size: 0.98rem; color: var(--text-muted); }
 .footer-dot { color: var(--accent-dim); }
 
-@media (max-width: 900px) { .hero-grid, .timeline-grid, .contact-section { grid-template-columns: 1fr; } .hero-grid { gap: 2.5rem; } .hero-photo { max-width: 340px; } }
+@media (max-width: 900px) { .hero-grid, .timeline-grid, .contact-section { grid-template-columns: 1fr; } .hero-grid { gap: 2.5rem; } .hero-photo { max-height: 440px; } }
 @media (max-width: 720px) { .desktop-nav { display: none; } .menu-toggle { display: flex; } .form-row { grid-template-columns: 1fr; } .hero-stage { padding-top: calc(var(--header-height) + 1.75rem); } }

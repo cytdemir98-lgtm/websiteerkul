@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yönetim Paneli — Dr.Yusuf ERKUL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <p class="eyebrow">Yönetim Paneli</p>
+      <h1 class="login-title">Dr.Yusuf ERKUL</h1>
+      <p class="login-desc">Site içeriklerini, başlıkları ve fotoğrafları yönetmek için yönetici şifrenizle giriş yapın.</p>
+      <div id="configWarning" class="alert-box hidden"></div>
+      <form id="loginForm" class="stack-form">
+        <div class="field">
+          <label for="loginPassword">Yönetici Şifresi</label>
+          <input type="password" id="loginPassword" required placeholder="Vercel'de tanımladığınız şifre" />
+        </div>
+        <button type="submit" class="btn btn-gold" id="loginBtn">Giriş Yap</button>
+        <p id="loginError" class="error-text"></p>
+      </form>
+      <a href="index.html" class="back-site-link">&larr; Siteye Dön</a>
+    </div>
+  </div>
+
+  <div id="adminApp" class="admin-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <span class="sidebar-brand">Dr.Yusuf ERKUL</span>
+        <span class="sidebar-sub">Tam Yetkili Panel</span>
+      </div>
+      <nav class="sidebar-nav" id="adminNav">
+        <button class="side-btn active" data-tab="genel">Genel &amp; Ana Sayfa</button>
+        <button class="side-btn" data-tab="basliklar">Menü &amp; Yeni Başlıklar</button>
+        <button class="side-btn" data-tab="calismalar">Çalışmalar</button>
+        <button class="side-btn" data-tab="egitimler">Eğitimler</button>
+        <button class="side-btn" data-tab="kitaplar">Kitaplar</button>
+        <button class="side-btn" data-tab="hakkimda">Hakkımda</button>
+        <button class="side-btn" data-tab="mesajlar">Gelen Mesajlar <span id="msgCountBadge" class="badge">0</span></button>
+        <button class="side-btn" data-tab="yedek">Yedekleme (JSON)</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a href="index.html" target="_blank" class="btn btn-ghost full-w">Canlı Siteyi Aç &nearr;</a>
+        <button id="logoutBtn" class="btn btn-danger full-w">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <div>
+          <h2 id="activeTabTitle">Genel &amp; Ana Sayfa</h2>
+          <p class="topbar-user" id="loggedInEmail"></p>
+        </div>
+        <div class="topbar-actions">
+          <span id="saveStatus" class="save-status"></span>
+          <button id="saveAllBtn" class="btn btn-gold">Değişiklikleri Yayınla</button>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <section id="tab-genel" class="tab-panel active">
+          <div class="panel-card">
+            <h3>Site Kimliği</h3>
+            <div class="grid-2">
+              <div class="field"><label>Sol Üst Marka / İsim</label><input type="text" id="gBrandName" /></div>
+              <div class="field"><label>Tarayıcı Sekme Başlığı</label><input type="text" id="gSiteTitle" /></div>
+              <div class="field"><label>Alt Bilgi (Telif)</label><input type="text" id="gFooterName" /></div>
+              <div class="field"><label>Alt Bilgi (Şehir)</label><input type="text" id="gFooterCity" /></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>Ana Sayfa Metinleri &amp; Fotoğraf</h3>
+            <div class="field"><label>Ana Başlık (&lt;strong&gt;...&lt;/strong&gt; kullanabilirsiniz)</label><textarea id="hLead" rows="2"></textarea></div>
+            <div class="field"><label>Paragraflar (Her satır yeni paragraf)</label><textarea id="hParagraphs" rows="6"></textarea></div>
+            <div class="grid-2">
+              <div class="field"><label>Ana Buton Yazısı</label><input type="text" id="hPrimaryCta" /></div>
+              <div class="field"><label>Fotoğraf URL veya Dosya Adı</label><input type="text" id="hPhotoUrl" /></div>
+            </div>
+            <div class="photo-uploader">
+              <img id="hPhotoPreview" src="yusuf-erkul.jpg" alt="Önizleme" class="photo-preview" />
+              <div>
+                <label class="btn btn-ghost upload-label">Bilgisayardan Yeni Fotoğraf Seç<input type="file" id="hPhotoFile" accept="image/*" hidden /></label>
+                <p class="hint">Seçilen fotoğraf otomatik sıkıştırılır ve Neon veritabanına kaydedilir.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-basliklar" class="tab-panel">
+          <div class="panel-card">
+            <h3>Mevcut Sabit Menü Başlıkları</h3>
+            <div class="grid-2" id="fixedNavControls"></div>
+          </div>
+          <div class="panel-card">
+            <div class="card-head-row">
+              <div><h3>Yeni Başlıklar / Özel Sayfalar</h3><p class="hint">Örn: "Basında", "Duyurular", "Galeri" gibi yeni üst menü başlıkları ekleyin.</p></div>
+              <button class="btn btn-gold" id="addCustomPageBtn">+ Yeni Başlık Ekle</button>
+            </div>
+            <div id="customPagesEditor" class="items-stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-calismalar" class="tab-panel">
+          <div class="panel-card">
+            <div class="card-head-row"><h3>Çalışmalar Listesi</h3><button class="btn btn-gold" id="addWorkBtn">+ Yeni Çalışma Ekle</button></div>
+            <div id="worksEditor" class="items-stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-egitimler" class="tab-panel">
+          <div class="panel-card">
+            <div class="card-head-row"><h3>Eğitim Programları</h3><button class="btn btn-gold" id="addTrainingBtn">+ Yeni Eğitim Ekle</button></div>
+            <div id="trainingsEditor" class="items-stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-kitaplar" class="tab-panel">
+          <div class="panel-card">
+            <div class="card-head-row"><h3>Kitaplar</h3><button class="btn btn-gold" id="addBookBtn">+ Yeni Kitap Ekle</button></div>
+            <div id="booksEditor" class="items-stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-hakkimda" class="tab-panel">
+          <div class="panel-card"><h3>Biyografi Giriş Paragrafı</h3><div class="field"><textarea id="aIntro" rows="3"></textarea></div></div>
+          <div class="panel-card"><div class="card-head-row"><h3>Eğitim-Öğretim Hayatı</h3><button class="btn btn-gold" id="addEduBtn">+ Madde Ekle</button></div><div id="eduEditor" class="items-stack"></div></div>
+          <div class="panel-card"><div class="card-head-row"><h3>Mesleki Hayatı</h3><button class="btn btn-gold" id="addCareerBtn">+ Madde Ekle</button></div><div id="careerEditor" class="items-stack"></div></div>
+        </section>
+
+        <section id="tab-mesajlar" class="tab-panel">
+          <div class="panel-card">
+            <div class="card-head-row"><h3>İletişim Formundan Gelen Mesajlar</h3><button class="btn btn-ghost" id="refreshMsgsBtn">Yenile</button></div>
+            <div id="messagesList" class="items-stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-yedek" class="tab-panel">
+          <div class="panel-card">
+            <h3>Veri Yedekleme ve Geri Yükleme</h3>
+            <div class="backup-actions">
+              <button class="btn btn-gold" id="exportJsonBtn">JSON Yedeğini İndir</button>
+              <label class="btn btn-ghost upload-label">JSON Yedeğinden Geri Yükle<input type="file" id="importJsonFile" accept="application/json" hidden /></label>
+              <button class="btn btn-danger" id="resetDefaultBtn">Varsayılan İçeriklere Sıfırla</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

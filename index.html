@@ -11,221 +11,99 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Üst Navigasyon -->
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
-      <a href="#anasayfa" class="brand" data-nav="anasayfa" aria-label="Dr.Yusuf ERKUL Ana Sayfa">
-        <span class="brand-name">Dr.Yusuf ERKUL</span>
+      <a href="#anasayfa" class="brand" data-nav="anasayfa" aria-label="Ana Sayfa">
+        <span class="brand-name" id="brandNameText">Dr.Yusuf ERKUL</span>
         <span class="brand-underline" aria-hidden="true"></span>
       </a>
-
-      <nav class="desktop-nav" aria-label="Ana Menü">
-        <a href="#calismalar" class="nav-link" data-nav="calismalar">Çalışmalar</a>
-        <a href="#egitimler" class="nav-link" data-nav="egitimler">Eğitimler</a>
-        <a href="#kitaplar" class="nav-link" data-nav="kitaplar">Kitaplar</a>
-        <a href="#hakkimda" class="nav-link" data-nav="hakkimda">Hakkımda</a>
-      </nav>
-
+      <nav class="desktop-nav" id="desktopNav" aria-label="Ana Menü"></nav>
       <button class="menu-toggle" id="menuToggle" aria-label="Menüyü Aç" aria-expanded="false" aria-controls="mobileDrawer">
-        <span></span>
-        <span></span>
-        <span></span>
+        <span></span><span></span><span></span>
       </button>
     </div>
   </header>
 
-  <!-- Mobil Çekmece Menüsü -->
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
   <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true" aria-label="Mobil Menü">
     <div class="drawer-header">
-      <span class="drawer-brand">Dr.Yusuf ERKUL</span>
+      <span class="drawer-brand" id="drawerBrandText">Dr.Yusuf ERKUL</span>
       <button class="drawer-close" id="drawerClose" aria-label="Menüyü Kapat">&times;</button>
     </div>
-    <nav class="drawer-nav">
-      <a href="#anasayfa" class="drawer-link" data-nav="anasayfa">Ana Sayfa</a>
-      <a href="#calismalar" class="drawer-link" data-nav="calismalar">Çalışmalar</a>
-      <a href="#egitimler" class="drawer-link" data-nav="egitimler">Eğitimler</a>
-      <a href="#kitaplar" class="drawer-link" data-nav="kitaplar">Kitaplar</a>
-      <a href="#hakkimda" class="drawer-link" data-nav="hakkimda">Hakkımda</a>
-    </nav>
+    <nav class="drawer-nav" id="drawerNav"></nav>
   </aside>
 
   <main id="appMain">
-    <!-- ANA SAYFA -->
     <section id="view-anasayfa" class="view active" aria-label="Ana Sayfa">
       <div class="hero-stage">
         <div class="hero-grid">
           <div class="hero-content">
-            <div class="hero-quote-block">
-              <h1 class="hero-lead">
-                İyi bir okul, insanı belki <strong>âlim</strong> kılabilir;
-                lakin <strong>ârif</strong> kılacağı meçhuldür.
-              </h1>
-
-              <p class="hero-paragraph">
-                <strong>Âlim olmak;</strong> bilmektir, diplomadır. Dünyayı formüllerle, datalarla, teorilerle okuyabilme becerisidir.
-              </p>
-
-              <p class="hero-paragraph">
-                <strong>Ârif olmak</strong> ise; bilginin ahlakına ve derinliğine sahip çıkmaktır. Anlamak, hissetmek, haddini bilmek ve kalbin zenginliğiyle donanmaktır.
-              </p>
-
-              <p class="hero-paragraph">
-                Unutmamalı ki hayat, yalnızca bir dört işlem matematiğinden ibaret değildir. Zihni enformasyonla doldurmaktan daha mühim olan, o bilgiyi vicdanla süzüp <strong>iyi bir insan olabilmektir.</strong>
-              </p>
-            </div>
-
+            <div class="hero-quote-block" id="heroQuoteBlock"></div>
             <div class="hero-signature" aria-label="Yusuf imzası">
               <svg viewBox="0 0 240 82" width="168" height="58" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path class="sig-path" d="M22 18 C24 34, 30 46, 38 42 C46 38, 52 24, 54 14 C50 38, 43 60, 34 72 C29 78, 22 76, 26 66 C32 54, 48 44, 62 39 C64 46, 68 50, 74 47 C79 44, 82 37, 83 34 C83 41, 86 47, 92 46 C98 45, 102 38, 105 33 C109 30, 113 33, 110 38 C108 42, 114 45, 119 42 C125 39, 129 33, 130 33 C130 40, 133 46, 139 44 C144 42, 148 36, 150 32 C150 40, 153 45, 159 43 C166 40, 173 25, 177 16 C180 10, 173 14, 170 28 C166 44, 162 63, 158 72 C156 76, 163 62, 174 46 C184 36, 196 34, 214 33"
                       stroke="#f2eadf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
-
-            <div class="hero-actions">
-              <a href="#calismalar" class="hero-primary-link" data-nav="calismalar">
-                Çalışmaları Keşfet <span aria-hidden="true">&rarr;</span>
-              </a>
-              <span class="hero-sep" aria-hidden="true">&middot;</span>
-              <a href="#egitimler" class="hero-secondary-link" data-nav="egitimler">Eğitimler</a>
-              <span class="hero-sep" aria-hidden="true">&middot;</span>
-              <a href="#kitaplar" class="hero-secondary-link" data-nav="kitaplar">Kitaplar</a>
-            </div>
+            <div class="hero-actions" id="heroActions"></div>
           </div>
-
           <div class="hero-photo-wrap">
-            <img src="yusuf-erkul.jpg" alt="Dr. Yusuf ERKUL" class="hero-photo" />
+            <img src="yusuf-erkul.jpg" alt="Dr. Yusuf ERKUL" class="hero-photo" id="heroPhotoImg" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ÇALIŞMALAR -->
     <section id="view-calismalar" class="view" aria-label="Çalışmalar">
       <div class="page-container">
         <div class="page-header">
           <p class="page-eyebrow">Arşiv &amp; Yazılar</p>
-          <h2 class="page-title">Çalışmalar</h2>
+          <h2 class="page-title" id="worksPageTitle">Çalışmalar</h2>
           <p class="page-subtitle">Ortadoğu siyasi tarihi, uluslararası ilişkiler, eğitim liderliği ve değerler eğitimi üzerine seçilmiş akademik çalışmalar ve denemeler.</p>
         </div>
-
-        <div class="filter-bar" role="tablist" aria-label="Çalışma Kategorileri">
-          <button class="filter-btn active" data-filter="Tümü" role="tab" aria-selected="true">Tümü</button>
-          <button class="filter-btn" data-filter="Akademik" role="tab" aria-selected="false">Akademik</button>
-          <button class="filter-btn" data-filter="Projeler" role="tab" aria-selected="false">Projeler</button>
-          <button class="filter-btn" data-filter="Denemeler" role="tab" aria-selected="false">Denemeler</button>
-        </div>
-
+        <div class="filter-bar" id="worksFilterBar" role="tablist" aria-label="Çalışma Kategorileri"></div>
         <div id="worksList" class="works-list"></div>
-
-        <!-- Okuma Ekranı -->
         <article id="workReader" class="work-reader hidden" aria-live="polite"></article>
       </div>
     </section>
 
-    <!-- EĞİTİMLER -->
     <section id="view-egitimler" class="view" aria-label="Eğitimler">
       <div class="page-container">
         <div class="page-header">
           <p class="page-eyebrow">Seminer &amp; Atölye</p>
-          <h2 class="page-title">Eğitimler</h2>
+          <h2 class="page-title" id="trainingsPageTitle">Eğitimler</h2>
           <p class="page-subtitle">Öğretmenler, okul yöneticileri ve lise öğrencileri için kurgulanmış seminerler, atölye serileri ve rehberlik programları.</p>
         </div>
-
         <div id="trainingsGrid" class="trainings-grid"></div>
       </div>
     </section>
 
-    <!-- KİTAPLAR -->
     <section id="view-kitaplar" class="view" aria-label="Kitaplar">
       <div class="page-container">
         <div class="page-header">
           <p class="page-eyebrow">Kütüphane</p>
-          <h2 class="page-title">Kitaplar</h2>
+          <h2 class="page-title" id="booksPageTitle">Kitaplar</h2>
           <p class="page-subtitle">Tarih, uluslararası ilişkiler, eğitim felsefesi ve insan inşası üzerine kaleme alınan eserler ve seçme alıntılar.</p>
         </div>
-
         <div id="booksGrid" class="books-grid"></div>
       </div>
     </section>
 
-    <!-- HAKKIMDA & İLETİŞİM -->
     <section id="view-hakkimda" class="view" aria-label="Hakkımda ve İletişim">
       <div class="page-container">
         <div class="page-header">
           <p class="page-eyebrow">Biyografi</p>
-          <h2 class="page-title">Hakkımda</h2>
+          <h2 class="page-title" id="aboutPageTitle">Hakkımda</h2>
         </div>
-
-        <div class="bio-intro">
-          <p class="drop-cap">
-            Bayburtlu bir ailenin 4. çocuğu olarak dünyaya gelen Yusuf ERKUL, evli ve 2 çocuk babasıdır.
-          </p>
-        </div>
-
+        <div class="bio-intro"><p class="drop-cap" id="aboutIntroText"></p></div>
         <div class="timeline-grid">
           <div class="timeline-col">
             <h3 class="timeline-heading">Eğitim-Öğretim Hayatı</h3>
-            <ul class="timeline-list">
-              <li class="timeline-item">
-                <span class="timeline-year">2006</span>
-                <p>Bağcılar İnönü İlköğretim Okulu'nda ilk ve ortaokul eğitimini tamamlamış olup, 2006 senesinde Bakırköy İmam Hatip Lisesi'ni bitirmiştir.</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">2011</span>
-                <p>Dokuz Eylül Üniversitesi Din Kültürü ve Ahlak Bilgisi Öğretmenliği bölümünden mezun olmuştur.</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">Ek Lisans</span>
-                <p>Anadolu Üniversitesi İlahiyat (Ön Lisans) ve İktisat bölümlerini ayrıca okumuştur.</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">2013</span>
-                <p>Kadir Has Üniversitesi Uluslararası İlişkiler ve Küreselleşme alanında yüksek lisansını tamamlamıştır.</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">2024</span>
-                <p>Marmara Üniversitesi Ortadoğu Siyasi Tarihi ve Uluslararası İlişkiler alanında doktora eğitimini tamamlamıştır.</p>
-              </li>
-            </ul>
+            <ul class="timeline-list" id="educationTimeline"></ul>
           </div>
-
           <div class="timeline-col">
             <h3 class="timeline-heading">Mesleki Hayatı</h3>
-            <ul class="timeline-list">
-              <li class="timeline-item">
-                <span class="timeline-year">2012</span>
-                <p>Bağcılar Lisesi &mdash; Ücretli Öğretmen</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">2013–2016</span>
-                <p>Bahçelievler Mehmet Akif Mesleki ve Teknik Anadolu Lisesi &mdash; Öğretmen</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">2016–2017</span>
-                <p>Bahçelievler Füsun Yönder Anadolu Lisesi &mdash; Öğretmen</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">2017–2019</span>
-                <p>Bahçelievler Cumhuriyet Anadolu Lisesi &mdash; Müdür Yardımcısı</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">TRT EBA TV</span>
-                <p>TRT EBA TV'de Din Kültürü ve Ahlak Bilgisi Öğretmeni (5., 8. ve 12. Sınıflar)</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">2019–2020</span>
-                <p>Bahçelievler Yunus Emre İmam Hatip Ortaokulu &mdash; Müdür</p>
-              </li>
-              <li class="timeline-item">
-                <span class="timeline-year">2020–2025</span>
-                <p>Bakırköy Anadolu İmam Hatip Lisesi &mdash; Müdür</p>
-              </li>
-              <li class="timeline-item current">
-                <span class="timeline-year">2025 – Devam</span>
-                <p>Bahçelievler Prof. Dr. Mümtaz Turhan Sosyal Bilimler Lisesi &mdash; Müdür</p>
-              </li>
-            </ul>
+            <ul class="timeline-list" id="careerTimeline"></ul>
           </div>
         </div>
 
@@ -237,7 +115,6 @@
             <h3 class="contact-title">Bir Not Bırakın</h3>
             <p class="contact-desc">Akademik çalışmalar, seminer ve eğitim talepleri ya da kitaplar hakkında doğrudan mesaj iletebilirsiniz.</p>
           </div>
-
           <form id="contactForm" class="contact-form" novalidate>
             <div class="form-row">
               <div class="form-group">
@@ -249,7 +126,6 @@
                 <input type="email" id="senderEmail" name="senderEmail" required placeholder="ornek@eposta.com" />
               </div>
             </div>
-
             <div class="form-group">
               <label for="contactSubject">Konu</label>
               <select id="contactSubject" name="contactSubject">
@@ -259,21 +135,20 @@
                 <option value="Kitaplar">Kitaplar</option>
               </select>
             </div>
-
             <div class="form-group">
               <label for="contactMessage">Mesajınız</label>
               <textarea id="contactMessage" name="contactMessage" rows="5" required placeholder="Mesajınızı buraya yazabilirsiniz..."></textarea>
             </div>
-
-            <button type="submit" class="btn-primary">Mesajı Gönder</button>
+            <button type="submit" class="btn-primary" id="contactSubmitBtn">Mesajı Gönder</button>
             <p id="formFeedback" class="form-feedback" role="status" aria-live="polite"></p>
           </form>
         </div>
       </div>
     </section>
+
+    <div id="customViewsContainer"></div>
   </main>
 
-  <!-- Kitap Alıntı & Detay Modalı -->
   <div class="modal-backdrop hidden" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="modalBookTitle">
     <div class="modal-card">
       <button class="modal-close" id="modalClose" aria-label="Pencereyi Kapat">&times;</button>
@@ -286,12 +161,12 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>&copy; 2026 Dr.Yusuf ERKUL</span>
+      <span id="footerNameText">&copy; 2026 Dr.Yusuf ERKUL</span>
       <span class="footer-dot" aria-hidden="true">&middot;</span>
-      <span>İstanbul</span>
+      <span id="footerCityText">İstanbul</span>
     </div>
   </footer>
 
-  <script src="js/app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

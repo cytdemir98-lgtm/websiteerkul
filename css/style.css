@@ -162,5 +162,87 @@ main { flex: 1; }
 .footer-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 0.75rem; font-family: var(--font-display); font-size: 0.98rem; color: var(--text-muted); }
 .footer-dot { color: var(--accent-dim); }
 
+/* İlk Açılış Karşılama Ekranı */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at center, #1a1410 0%, #090706 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.splash-screen.splash-hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.splash-photo-frame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.splash-photo {
+  display: block;
+  width: auto;
+  max-width: min(420px, 88vw);
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 147, 91, 0.35);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+}
+
+.splash-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.splash-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.splash-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.9rem;
+  background: var(--accent);
+  color: #120d0a;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.splash-btn:hover {
+  background: #d8a670;
+  transform: translateY(-2px);
+}
+
 @media (max-width: 900px) { .hero-grid, .timeline-grid, .contact-section { grid-template-columns: 1fr; } .hero-grid { gap: 2.5rem; } .hero-photo { max-height: 440px; } }
 @media (max-width: 720px) { .desktop-nav { display: none; } .menu-toggle { display: flex; } .form-row { grid-template-columns: 1fr; } .hero-stage { padding-top: calc(var(--header-height) + 1.75rem); } }

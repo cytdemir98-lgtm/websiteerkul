@@ -1,8 +1,18 @@
 import { DEFAULT_SITE_DATA } from "./default-data.js";
 
+const DEFAULT_SPLASH = {
+  enabled: true,
+  title: "Dr. Yusuf ERKUL",
+  btnText: "KEŞFET",
+  photoUrl: "giris-foto.png"
+};
+
 const TOKEN_KEY = "yusuf_erkul_admin_token";
 let adminToken = sessionStorage.getItem(TOKEN_KEY) || "";
-let siteData = structuredClone(DEFAULT_SITE_DATA);
+let siteData = {
+  ...structuredClone(DEFAULT_SITE_DATA),
+  splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) }
+};
 
 function slugify(text = "") {
   return text.toLowerCase().replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `sayfa-${Date.now()}`;
@@ -22,7 +32,8 @@ function compressImageFile(file, maxSize = 900, quality = 0.8) {
         const canvas = document.createElement("canvas");
         canvas.width = width; canvas.height = height;
         canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
+        const mime = file.type === "image/png" ? "image/webp" : "image/jpeg";
+        resolve(canvas.toDataURL(mime, quality));
       };
       img.onerror = reject;
       img.src = e.target.result;
@@ -111,6 +122,7 @@ async function loadSiteData() {
         siteData = {
           ...structuredClone(DEFAULT_SITE_DATA), ...remote,
           general: { ...DEFAULT_SITE_DATA.general, ...(remote.general || {}) },
+          splash: { ...DEFAULT_SPLASH, ...(remote.splash || {}) },
           navLabels: { ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
           hero: { ...DEFAULT_SITE_DATA.hero, ...(remote.hero || {}) },
           about: { ...DEFAULT_SITE_DATA.about, ...(remote.about || {}) },
@@ -147,6 +159,13 @@ function syncSimpleFieldsToState() {
   siteData.general.siteTitle = document.getElementById("gSiteTitle").value.trim();
   siteData.general.footerName = document.getElementById("gFooterName").value.trim();
   siteData.general.footerCity = document.getElementById("gFooterCity").value.trim();
+
+  siteData.splash = siteData.splash || { ...DEFAULT_SPLASH };
+  siteData.splash.enabled = document.getElementById("sEnabled").checked;
+  siteData.splash.title = document.getElementById("sTitle").value.trim();
+  siteData.splash.btnText = document.getElementById("sBtnText").value.trim();
+  siteData.splash.photoUrl = document.getElementById("sPhotoUrl").value.trim();
+
   siteData.hero.lead = document.getElementById("hLead").value.trim();
   siteData.hero.paragraphs = document.getElementById("hParagraphs").value.split("\n").map((s) => s.trim()).filter(Boolean);
   siteData.hero.primaryCta = document.getElementById("hPrimaryCta").value.trim();
@@ -159,6 +178,15 @@ function populateAllForms() {
   document.getElementById("gSiteTitle").value = siteData.general.siteTitle || "";
   document.getElementById("gFooterName").value = siteData.general.footerName || "";
   document.getElementById("gFooterCity").value = siteData.general.footerCity || "";
+
+  const splash = { ...DEFAULT_SPLASH, ...(siteData.splash || {}) };
+  siteData.splash = splash;
+  document.getElementById("sEnabled").checked = splash.enabled !== false;
+  document.getElementById("sTitle").value = splash.title || "";
+  document.getElementById("sBtnText").value = splash.btnText || "";
+  document.getElementById("sPhotoUrl").value = splash.photoUrl || "";
+  document.getElementById("sPhotoPreview").src = splash.photoUrl || "giris-foto.png";
+
   document.getElementById("hLead").value = siteData.hero.lead || "";
   document.getElementById("hParagraphs").value = (siteData.hero.paragraphs || []).join("\n");
   document.getElementById("hPrimaryCta").value = siteData.hero.primaryCta || "";
@@ -167,6 +195,19 @@ function populateAllForms() {
   document.getElementById("aIntro").value = siteData.about.intro || "";
   renderFixedNavEditor(); renderCustomPagesEditor(); renderWorksEditor(); renderTrainingsEditor(); renderBooksEditor(); renderAboutEditors();
 }
+
+document.getElementById("sPhotoFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const dataUrl = await compressImageFile(file, 900, 0.82);
+  siteData.splash = siteData.splash || { ...DEFAULT_SPLASH };
+  siteData.splash.photoUrl = dataUrl;
+  document.getElementById("sPhotoUrl").value = dataUrl;
+  document.getElementById("sPhotoPreview").src = dataUrl;
+  setStatus("Karşılama fotoğrafı hazır — Yayınlamak için kaydedin");
+});
+document.getElementById("sPhotoUrl").addEventListener("input", (e) => {
+  document.getElementById("sPhotoPreview").src = e.target.value.trim() || "giris-foto.png";
+});
 
 document.getElementById("hPhotoFile").addEventListener("change", async (e) => {
   const file = e.target.files[0]; if (!file) return;
@@ -333,7 +374,8 @@ document.getElementById("importJsonFile").addEventListener("change", (e) => {
 });
 document.getElementById("resetDefaultBtn").addEventListener("click", () => {
   if (!confirm("Tüm içerikler varsayılan başlangıç metinlerine dönecek. Emin misiniz?")) return;
-  siteData = structuredClone(DEFAULT_SITE_DATA); populateAllForms(); setStatus("Varsayılana döndü — Yayınlamak için kaydedin");
+  siteData = { ...structuredClone(DEFAULT_SITE_DATA), splash: { ...DEFAULT_SPLASH } };
+  populateAllForms(); setStatus("Varsayılana döndü — Yayınlamak için kaydedin");
 });
 
 checkConfig();

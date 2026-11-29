@@ -54,44 +54,47 @@
     <!-- ANA SAYFA -->
     <section id="view-anasayfa" class="view active" aria-label="Ana Sayfa">
       <div class="hero-stage">
-        <canvas id="deskCanvas" class="desk-canvas" aria-hidden="true"></canvas>
-        <div class="hero-vignette" aria-hidden="true"></div>
+        <div class="hero-grid">
+          <div class="hero-content">
+            <div class="hero-quote-block">
+              <h1 class="hero-lead">
+                İyi bir okul, insanı belki <strong>âlim</strong> kılabilir;
+                lakin <strong>ârif</strong> kılacağı meçhuldür.
+              </h1>
 
-        <div class="hero-content">
-          <div class="hero-quote-block">
-            <h1 class="hero-lead">
-              İyi bir okul, insanı belki <strong>âlim</strong> kılabilir;
-              lakin <strong>ârif</strong> kılacağı meçhuldür.
-            </h1>
+              <p class="hero-paragraph">
+                <strong>Âlim olmak;</strong> bilmektir, diplomadır. Dünyayı formüllerle, datalarla, teorilerle okuyabilme becerisidir.
+              </p>
 
-            <p class="hero-paragraph">
-              <strong>Âlim olmak;</strong> bilmektir, diplomadır. Dünyayı formüllerle, datalarla, teorilerle okuyabilme becerisidir.
-            </p>
+              <p class="hero-paragraph">
+                <strong>Ârif olmak</strong> ise; bilginin ahlakına ve derinliğine sahip çıkmaktır. Anlamak, hissetmek, haddini bilmek ve kalbin zenginliğiyle donanmaktır.
+              </p>
 
-            <p class="hero-paragraph">
-              <strong>Ârif olmak</strong> ise; bilginin ahlakına ve derinliğine sahip çıkmaktır. Anlamak, hissetmek, haddini bilmek ve kalbin zenginliğiyle donanmaktır.
-            </p>
+              <p class="hero-paragraph">
+                Unutmamalı ki hayat, yalnızca bir dört işlem matematiğinden ibaret değildir. Zihni enformasyonla doldurmaktan daha mühim olan, o bilgiyi vicdanla süzüp <strong>iyi bir insan olabilmektir.</strong>
+              </p>
+            </div>
 
-            <p class="hero-paragraph">
-              Unutmamalı ki hayat, yalnızca bir dört işlem matematiğinden ibaret değildir. Zihni enformasyonla doldurmaktan daha mühim olan, o bilgiyi vicdanla süzüp <strong>iyi bir insan olabilmektir.</strong>
-            </p>
+            <div class="hero-signature" aria-label="Yusuf imzası">
+              <svg viewBox="0 0 240 82" width="168" height="58" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path class="sig-path" d="M22 18 C24 34, 30 46, 38 42 C46 38, 52 24, 54 14 C50 38, 43 60, 34 72 C29 78, 22 76, 26 66 C32 54, 48 44, 62 39 C64 46, 68 50, 74 47 C79 44, 82 37, 83 34 C83 41, 86 47, 92 46 C98 45, 102 38, 105 33 C109 30, 113 33, 110 38 C108 42, 114 45, 119 42 C125 39, 129 33, 130 33 C130 40, 133 46, 139 44 C144 42, 148 36, 150 32 C150 40, 153 45, 159 43 C166 40, 173 25, 177 16 C180 10, 173 14, 170 28 C166 44, 162 63, 158 72 C156 76, 163 62, 174 46 C184 36, 196 34, 214 33"
+                      stroke="#f2eadf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+
+            <div class="hero-actions">
+              <a href="#calismalar" class="hero-primary-link" data-nav="calismalar">
+                Çalışmaları Keşfet <span aria-hidden="true">&rarr;</span>
+              </a>
+              <span class="hero-sep" aria-hidden="true">&middot;</span>
+              <a href="#egitimler" class="hero-secondary-link" data-nav="egitimler">Eğitimler</a>
+              <span class="hero-sep" aria-hidden="true">&middot;</span>
+              <a href="#kitaplar" class="hero-secondary-link" data-nav="kitaplar">Kitaplar</a>
+            </div>
           </div>
 
-          <div class="hero-signature" aria-label="Yusuf imzası">
-            <svg viewBox="0 0 240 82" width="168" height="58" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path class="sig-path" d="M22 18 C24 34, 30 46, 38 42 C46 38, 52 24, 54 14 C50 38, 43 60, 34 72 C29 78, 22 76, 26 66 C32 54, 48 44, 62 39 C64 46, 68 50, 74 47 C79 44, 82 37, 83 34 C83 41, 86 47, 92 46 C98 45, 102 38, 105 33 C109 30, 113 33, 110 38 C108 42, 114 45, 119 42 C125 39, 129 33, 130 33 C130 40, 133 46, 139 44 C144 42, 148 36, 150 32 C150 40, 153 45, 159 43 C166 40, 173 25, 177 16 C180 10, 173 14, 170 28 C166 44, 162 63, 158 72 C156 76, 163 62, 174 46 C184 36, 196 34, 214 33"
-                    stroke="#f2eadf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </div>
-
-          <div class="hero-actions">
-            <a href="#calismalar" class="hero-primary-link" data-nav="calismalar">
-              Çalışmaları Keşfet <span aria-hidden="true">&rarr;</span>
-            </a>
-            <span class="hero-sep" aria-hidden="true">&middot;</span>
-            <a href="#egitimler" class="hero-secondary-link" data-nav="egitimler">Eğitimler</a>
-            <span class="hero-sep" aria-hidden="true">&middot;</span>
-            <a href="#kitaplar" class="hero-secondary-link" data-nav="kitaplar">Kitaplar</a>
+          <div class="hero-photo-wrap">
+            <img src="yusuf-erkul.jpg" alt="Dr. Yusuf ERKUL" class="hero-photo" />
           </div>
         </div>
       </div>

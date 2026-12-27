@@ -7,13 +7,19 @@ const DEFAULT_SPLASH = {
   photoUrl: "giris-foto.png"
 };
 
+const DEFAULT_EXTRA_NAV = {
+  videolar: { label: "Videolar", visible: true },
+  haberler: { label: "Haberler", visible: true }
+};
+
 const TOKEN_KEY = "yusuf_erkul_admin_token";
 let adminToken = sessionStorage.getItem(TOKEN_KEY) || "";
 let siteData = {
   ...structuredClone(DEFAULT_SITE_DATA),
   splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) },
-  navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels },
-  videos: Array.isArray(DEFAULT_SITE_DATA.videos) ? structuredClone(DEFAULT_SITE_DATA.videos) : []
+  navLabels: { ...DEFAULT_EXTRA_NAV, ...DEFAULT_SITE_DATA.navLabels },
+  videos: Array.isArray(DEFAULT_SITE_DATA.videos) ? structuredClone(DEFAULT_SITE_DATA.videos) : [],
+  news: Array.isArray(DEFAULT_SITE_DATA.news) ? structuredClone(DEFAULT_SITE_DATA.news) : []
 };
 
 function slugify(text = "") {
@@ -125,14 +131,15 @@ async function loadSiteData() {
           ...structuredClone(DEFAULT_SITE_DATA), ...remote,
           general: { ...DEFAULT_SITE_DATA.general, ...(remote.general || {}) },
           splash: { ...DEFAULT_SPLASH, ...(remote.splash || {}) },
-          navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
+          navLabels: { ...DEFAULT_EXTRA_NAV, ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
           hero: { ...DEFAULT_SITE_DATA.hero, ...(remote.hero || {}) },
           about: { ...DEFAULT_SITE_DATA.about, ...(remote.about || {}) },
           customPages: Array.isArray(remote.customPages) ? remote.customPages : [],
           works: Array.isArray(remote.works) ? remote.works : DEFAULT_SITE_DATA.works,
           trainings: Array.isArray(remote.trainings) ? remote.trainings : DEFAULT_SITE_DATA.trainings,
           books: Array.isArray(remote.books) ? remote.books : DEFAULT_SITE_DATA.books,
-          videos: Array.isArray(remote.videos) ? remote.videos : []
+          videos: Array.isArray(remote.videos) ? remote.videos : [],
+          news: Array.isArray(remote.news) ? remote.news : []
         };
       }
     }
@@ -198,7 +205,7 @@ function populateAllForms() {
   document.getElementById("hPhotoUrl").value = siteData.hero.photoUrl || "";
   document.getElementById("hPhotoPreview").src = siteData.hero.photoUrl || "yusuf-erkul.jpg";
   document.getElementById("aIntro").value = siteData.about.intro || "";
-  renderFixedNavEditor(); renderCustomPagesEditor(); renderWorksEditor(); renderTrainingsEditor(); renderBooksEditor(); renderVideosEditor(); renderAboutEditors();
+  renderFixedNavEditor(); renderCustomPagesEditor(); renderWorksEditor(); renderTrainingsEditor(); renderBooksEditor(); renderVideosEditor(); renderNewsEditor(); renderAboutEditors();
 }
 
 document.getElementById("sPhotoFile").addEventListener("change", async (e) => {
@@ -228,8 +235,8 @@ document.getElementById("hPhotoUrl").addEventListener("input", (e) => {
 
 function renderFixedNavEditor() {
   const wrap = document.getElementById("fixedNavControls");
-  const defaults = { calismalar: "Çalışmalar", egitimler: "Eğitimler", kitaplar: "Kitaplar", videolar: "Videolar", hakkimda: "Hakkımda" };
-  wrap.innerHTML = ["calismalar", "egitimler", "kitaplar", "videolar", "hakkimda"].map((key) => {
+  const defaults = { calismalar: "Çalışmalar", egitimler: "Eğitimler", kitaplar: "Kitaplar", videolar: "Videolar", haberler: "Haberler", hakkimda: "Hakkımda" };
+  wrap.innerHTML = ["calismalar", "egitimler", "kitaplar", "videolar", "haberler", "hakkimda"].map((key) => {
     if (!siteData.navLabels[key]) siteData.navLabels[key] = { label: defaults[key], visible: true };
     const item = siteData.navLabels[key];
     return `<div class="item-box"><div class="field"><label>Menü Başlığı (${key})</label><input type="text" value="${escapeVal(item.label)}" data-fnav-label="${key}" /></div><label class="checkbox-row"><input type="checkbox" ${item.visible !== false ? "checked" : ""} data-fnav-vis="${key}" /> Sitede Göster</label></div>`;
@@ -260,6 +267,7 @@ function renderCustomPagesEditor() {
           <div class="item-box">
             <div class="grid-2"><div class="field"><label>Kart Başlığı</label><input type="text" value="${escapeVal(card.title)}" data-cpi="title" data-p="${pIdx}" data-c="${cIdx}" /></div><div class="field"><label>Tarih</label><input type="text" value="${escapeVal(card.date || "")}" data-cpi="date" data-p="${pIdx}" data-c="${cIdx}" /></div></div>
             <div class="field"><label>Açıklama</label><textarea rows="2" data-cpi="description" data-p="${pIdx}" data-c="${cIdx}">${escapeVal(card.description || "")}</textarea></div>
+            <div class="field"><label>Haber / Sayfa Linki (İsteğe bağlı)</label><input type="url" value="${escapeVal(card.linkUrl || "")}" placeholder="https://..." data-cpi="linkUrl" data-p="${pIdx}" data-c="${cIdx}" /></div>
             <div class="grid-2"><div class="field"><label>Fotoğraf URL</label><input type="text" value="${escapeVal(card.imageUrl || "")}" data-cpi="imageUrl" data-p="${pIdx}" data-c="${cIdx}" /></div><div class="field"><label>Fotoğraf Yükle</label><input type="file" accept="image/*" data-cpi-file="${pIdx}-${cIdx}" /></div></div>
             <button class="btn btn-danger btn-sm" style="align-self:flex-start;" data-cpi-del="${pIdx}-${cIdx}">Kartı Sil</button>
           </div>`).join("")}
@@ -273,7 +281,7 @@ function renderCustomPagesEditor() {
   wrap.querySelectorAll("[data-cp-vis]").forEach((chk) => chk.addEventListener("change", () => { siteData.customPages[Number(chk.dataset.cpVis)].visible = chk.checked; }));
   wrap.querySelectorAll("[data-cp-del]").forEach((btn) => btn.addEventListener("click", () => { siteData.customPages.splice(Number(btn.dataset.cpDel), 1); renderCustomPagesEditor(); }));
   wrap.querySelectorAll("[data-cp-file]").forEach((inp) => inp.addEventListener("change", async () => { if (!inp.files[0]) return; siteData.customPages[Number(inp.dataset.cpFile)].imageUrl = await compressImageFile(inp.files[0], 900, 0.8); renderCustomPagesEditor(); }));
-  wrap.querySelectorAll("[data-cp-add-item]").forEach((btn) => btn.addEventListener("click", () => { const idx = Number(btn.dataset.cpAddItem); siteData.customPages[idx].items = siteData.customPages[idx].items || []; siteData.customPages[idx].items.push({ title: "Yeni Kart", date: "2026", description: "", imageUrl: "" }); renderCustomPagesEditor(); }));
+  wrap.querySelectorAll("[data-cp-add-item]").forEach((btn) => btn.addEventListener("click", () => { const idx = Number(btn.dataset.cpAddItem); siteData.customPages[idx].items = siteData.customPages[idx].items || []; siteData.customPages[idx].items.push({ title: "Yeni Kart", date: "2026", description: "", linkUrl: "", imageUrl: "" }); renderCustomPagesEditor(); }));
   wrap.querySelectorAll("[data-cpi]").forEach((el) => el.addEventListener("input", () => { siteData.customPages[Number(el.dataset.p)].items[Number(el.dataset.c)][el.dataset.cpi] = el.value; }));
   wrap.querySelectorAll("[data-cpi-file]").forEach((inp) => inp.addEventListener("change", async () => { if (!inp.files[0]) return; const [p, c] = inp.dataset.cpiFile.split("-").map(Number); siteData.customPages[p].items[c].imageUrl = await compressImageFile(inp.files[0], 720, 0.78); renderCustomPagesEditor(); }));
   wrap.querySelectorAll("[data-cpi-del]").forEach((btn) => btn.addEventListener("click", () => { const [p, c] = btn.dataset.cpiDel.split("-").map(Number); siteData.customPages[p].items.splice(c, 1); renderCustomPagesEditor(); }));
@@ -361,6 +369,35 @@ document.getElementById("addVideoBtn").addEventListener("click", () => {
   renderVideosEditor();
 });
 
+function renderNewsEditor() {
+  siteData.news = siteData.news || [];
+  const wrap = document.getElementById("newsEditor");
+  if (!siteData.news.length) { wrap.innerHTML = `<p class="hint">Henüz haber eklenmedi.</p>`; return; }
+  wrap.innerHTML = siteData.news.map((n, idx) => `
+    <div class="item-box">
+      <div class="item-box-head"><span class="item-box-title">${escapeVal(n.title || "Yeni Haber")}</span><button class="btn btn-danger btn-sm" data-n-del="${idx}">Sil</button></div>
+      <div class="grid-3">
+        <div class="field"><label>Haber Başlığı</label><input type="text" value="${escapeVal(n.title)}" data-nf="title" data-idx="${idx}" /></div>
+        <div class="field"><label>Haber Kaynağı / Site Adı</label><input type="text" value="${escapeVal(n.source || "")}" placeholder="Örn. Anadolu Ajansı, TRT Haber" data-nf="source" data-idx="${idx}" /></div>
+        <div class="field"><label>Tarih</label><input type="text" value="${escapeVal(n.date || "")}" placeholder="Örn. Aralık 2026" data-nf="date" data-idx="${idx}" /></div>
+      </div>
+      <div class="field"><label>Haber Linki (URL)</label><input type="url" value="${escapeVal(n.url || "")}" placeholder="https://www.habersitesi.com/haber-linki" data-nf="url" data-idx="${idx}" /></div>
+      <div class="field"><label>Kısa Özet</label><textarea rows="2" data-nf="summary" data-idx="${idx}">${escapeVal(n.summary || "")}</textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>Haber Görseli URL (İsteğe bağlı)</label><input type="text" value="${escapeVal(n.imageUrl || "")}" data-nf="imageUrl" data-idx="${idx}" /></div>
+        <div class="field"><label>Veya Bilgisayardan Yükle</label><input type="file" accept="image/*" data-n-file="${idx}" /></div>
+      </div>
+    </div>`).join("");
+  wrap.querySelectorAll("[data-nf]").forEach((el) => el.addEventListener("input", () => { siteData.news[Number(el.dataset.idx)][el.dataset.nf] = el.value; }));
+  wrap.querySelectorAll("[data-n-file]").forEach((inp) => inp.addEventListener("change", async () => { if (!inp.files[0]) return; siteData.news[Number(inp.dataset.nFile)].imageUrl = await compressImageFile(inp.files[0], 800, 0.8); renderNewsEditor(); }));
+  wrap.querySelectorAll("[data-n-del]").forEach((btn) => btn.addEventListener("click", () => { siteData.news.splice(Number(btn.dataset.nDel), 1); renderNewsEditor(); }));
+}
+document.getElementById("addNewsBtn").addEventListener("click", () => {
+  siteData.news = siteData.news || [];
+  siteData.news.unshift({ id: `haber-${Date.now()}`, title: "Yeni Haber", source: "Basında", date: "2026", url: "", summary: "", imageUrl: "" });
+  renderNewsEditor();
+});
+
 function renderAboutEditors() {
   const eduWrap = document.getElementById("eduEditor");
   eduWrap.innerHTML = (siteData.about.education || []).map((item, idx) => `<div class="item-box"><div class="grid-2"><div class="field"><label>Yıl</label><input type="text" value="${escapeVal(item.year)}" data-ef="year" data-idx="${idx}" /></div><div class="field" style="justify-content:flex-end;"><button class="btn btn-danger btn-sm" style="align-self:flex-end;" data-e-del="${idx}">Sil</button></div></div><div class="field"><label>Açıklama</label><textarea rows="2" data-ef="text" data-idx="${idx}">${escapeVal(item.text)}</textarea></div></div>`).join("");
@@ -409,8 +446,9 @@ document.getElementById("resetDefaultBtn").addEventListener("click", () => {
   siteData = {
     ...structuredClone(DEFAULT_SITE_DATA),
     splash: { ...DEFAULT_SPLASH },
-    navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels },
-    videos: []
+    navLabels: { ...DEFAULT_EXTRA_NAV, ...DEFAULT_SITE_DATA.navLabels },
+    videos: [],
+    news: []
   };
   populateAllForms(); setStatus("Varsayılana döndü — Yayınlamak için kaydedin");
 });

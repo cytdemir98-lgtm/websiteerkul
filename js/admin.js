@@ -11,7 +11,9 @@ const TOKEN_KEY = "yusuf_erkul_admin_token";
 let adminToken = sessionStorage.getItem(TOKEN_KEY) || "";
 let siteData = {
   ...structuredClone(DEFAULT_SITE_DATA),
-  splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) }
+  splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) },
+  navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels },
+  videos: Array.isArray(DEFAULT_SITE_DATA.videos) ? structuredClone(DEFAULT_SITE_DATA.videos) : []
 };
 
 function slugify(text = "") {
@@ -123,13 +125,14 @@ async function loadSiteData() {
           ...structuredClone(DEFAULT_SITE_DATA), ...remote,
           general: { ...DEFAULT_SITE_DATA.general, ...(remote.general || {}) },
           splash: { ...DEFAULT_SPLASH, ...(remote.splash || {}) },
-          navLabels: { ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
+          navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
           hero: { ...DEFAULT_SITE_DATA.hero, ...(remote.hero || {}) },
           about: { ...DEFAULT_SITE_DATA.about, ...(remote.about || {}) },
           customPages: Array.isArray(remote.customPages) ? remote.customPages : [],
           works: Array.isArray(remote.works) ? remote.works : DEFAULT_SITE_DATA.works,
           trainings: Array.isArray(remote.trainings) ? remote.trainings : DEFAULT_SITE_DATA.trainings,
-          books: Array.isArray(remote.books) ? remote.books : DEFAULT_SITE_DATA.books
+          books: Array.isArray(remote.books) ? remote.books : DEFAULT_SITE_DATA.books,
+          videos: Array.isArray(remote.videos) ? remote.videos : []
         };
       }
     }
@@ -159,6 +162,7 @@ function syncSimpleFieldsToState() {
   siteData.general.siteTitle = document.getElementById("gSiteTitle").value.trim();
   siteData.general.footerName = document.getElementById("gFooterName").value.trim();
   siteData.general.footerCity = document.getElementById("gFooterCity").value.trim();
+  siteData.general.youtubeUrl = document.getElementById("gYoutubeUrl").value.trim();
 
   siteData.splash = siteData.splash || { ...DEFAULT_SPLASH };
   siteData.splash.enabled = document.getElementById("sEnabled").checked;
@@ -178,6 +182,7 @@ function populateAllForms() {
   document.getElementById("gSiteTitle").value = siteData.general.siteTitle || "";
   document.getElementById("gFooterName").value = siteData.general.footerName || "";
   document.getElementById("gFooterCity").value = siteData.general.footerCity || "";
+  document.getElementById("gYoutubeUrl").value = siteData.general.youtubeUrl || "";
 
   const splash = { ...DEFAULT_SPLASH, ...(siteData.splash || {}) };
   siteData.splash = splash;
@@ -193,7 +198,7 @@ function populateAllForms() {
   document.getElementById("hPhotoUrl").value = siteData.hero.photoUrl || "";
   document.getElementById("hPhotoPreview").src = siteData.hero.photoUrl || "yusuf-erkul.jpg";
   document.getElementById("aIntro").value = siteData.about.intro || "";
-  renderFixedNavEditor(); renderCustomPagesEditor(); renderWorksEditor(); renderTrainingsEditor(); renderBooksEditor(); renderAboutEditors();
+  renderFixedNavEditor(); renderCustomPagesEditor(); renderWorksEditor(); renderTrainingsEditor(); renderBooksEditor(); renderVideosEditor(); renderAboutEditors();
 }
 
 document.getElementById("sPhotoFile").addEventListener("change", async (e) => {
@@ -223,8 +228,10 @@ document.getElementById("hPhotoUrl").addEventListener("input", (e) => {
 
 function renderFixedNavEditor() {
   const wrap = document.getElementById("fixedNavControls");
-  wrap.innerHTML = ["calismalar", "egitimler", "kitaplar", "hakkimda"].map((key) => {
-    const item = siteData.navLabels[key] || { label: key, visible: true };
+  const defaults = { calismalar: "Çalışmalar", egitimler: "Eğitimler", kitaplar: "Kitaplar", videolar: "Videolar", hakkimda: "Hakkımda" };
+  wrap.innerHTML = ["calismalar", "egitimler", "kitaplar", "videolar", "hakkimda"].map((key) => {
+    if (!siteData.navLabels[key]) siteData.navLabels[key] = { label: defaults[key], visible: true };
+    const item = siteData.navLabels[key];
     return `<div class="item-box"><div class="field"><label>Menü Başlığı (${key})</label><input type="text" value="${escapeVal(item.label)}" data-fnav-label="${key}" /></div><label class="checkbox-row"><input type="checkbox" ${item.visible !== false ? "checked" : ""} data-fnav-vis="${key}" /> Sitede Göster</label></div>`;
   }).join("");
   wrap.querySelectorAll("[data-fnav-label]").forEach((inp) => inp.addEventListener("input", () => { siteData.navLabels[inp.dataset.fnavLabel].label = inp.value; }));
@@ -283,6 +290,7 @@ function renderWorksEditor() {
       <div class="field"><label>Kısa Özet</label><textarea rows="2" data-wf="excerpt" data-idx="${idx}">${escapeVal(w.excerpt)}</textarea></div>
       <div class="field"><label>Tam Metin</label><textarea rows="4" data-wf="paragraphs" data-idx="${idx}">${escapeVal((w.paragraphs || []).join("\n"))}</textarea></div>
       <div class="grid-2"><div class="field"><label>Görsel URL</label><input type="text" value="${escapeVal(w.imageUrl || "")}" data-wf="imageUrl" data-idx="${idx}" /></div><div class="field"><label>Görsel Yükle</label><input type="file" accept="image/*" data-w-file="${idx}" /></div></div>
+      <div class="field"><label>YouTube / Video Linki (İsteğe bağlı)</label><input type="url" value="${escapeVal(w.videoUrl || "")}" placeholder="https://www.youtube.com/watch?v=..." data-wf="videoUrl" data-idx="${idx}" /></div>
     </div>`).join("");
   wrap.querySelectorAll("[data-wf]").forEach((el) => el.addEventListener("input", () => {
     const idx = Number(el.dataset.idx);
@@ -292,7 +300,7 @@ function renderWorksEditor() {
   wrap.querySelectorAll("[data-w-file]").forEach((inp) => inp.addEventListener("change", async () => { if (!inp.files[0]) return; siteData.works[Number(inp.dataset.wFile)].imageUrl = await compressImageFile(inp.files[0], 850, 0.8); renderWorksEditor(); }));
   wrap.querySelectorAll("[data-w-del]").forEach((btn) => btn.addEventListener("click", () => { siteData.works.splice(Number(btn.dataset.wDel), 1); renderWorksEditor(); }));
 }
-document.getElementById("addWorkBtn").addEventListener("click", () => { siteData.works.unshift({ id: `calisma-${Date.now()}`, category: "Akademik", date: "2026", readTime: "5 dk okuma", title: "Yeni Çalışma", excerpt: "", imageUrl: "", paragraphs: [""] }); renderWorksEditor(); });
+document.getElementById("addWorkBtn").addEventListener("click", () => { siteData.works.unshift({ id: `calisma-${Date.now()}`, category: "Akademik", date: "2026", readTime: "5 dk okuma", title: "Yeni Çalışma", excerpt: "", imageUrl: "", videoUrl: "", paragraphs: [""] }); renderWorksEditor(); });
 
 function renderTrainingsEditor() {
   const wrap = document.getElementById("trainingsEditor");
@@ -328,6 +336,30 @@ function renderBooksEditor() {
   wrap.querySelectorAll("[data-b-del]").forEach((btn) => btn.addEventListener("click", () => { siteData.books.splice(Number(btn.dataset.bDel), 1); renderBooksEditor(); }));
 }
 document.getElementById("addBookBtn").addEventListener("click", () => { siteData.books.unshift({ title: "Yeni Kitap", year: "2026", publisher: "Yayınevi", bg: "linear-gradient(145deg, #2b1d14 0%, #140d09 100%)", coverImage: "", quote: "", summary: "" }); renderBooksEditor(); });
+
+function renderVideosEditor() {
+  siteData.videos = siteData.videos || [];
+  const wrap = document.getElementById("videosEditor");
+  if (!siteData.videos.length) { wrap.innerHTML = `<p class="hint">Henüz video eklenmedi.</p>`; return; }
+  wrap.innerHTML = siteData.videos.map((v, idx) => `
+    <div class="item-box">
+      <div class="item-box-head"><span class="item-box-title">${escapeVal(v.title || "Yeni Video")}</span><button class="btn btn-danger btn-sm" data-v-del="${idx}">Sil</button></div>
+      <div class="grid-3">
+        <div class="field"><label>Video Başlığı</label><input type="text" value="${escapeVal(v.title)}" data-vf="title" data-idx="${idx}" /></div>
+        <div class="field"><label>Kategori</label><input type="text" value="${escapeVal(v.category || "")}" data-vf="category" data-idx="${idx}" /></div>
+        <div class="field"><label>Tarih</label><input type="text" value="${escapeVal(v.date || "")}" data-vf="date" data-idx="${idx}" /></div>
+      </div>
+      <div class="field"><label>YouTube veya Video Linki</label><input type="url" value="${escapeVal(v.youtubeUrl || "")}" placeholder="https://www.youtube.com/watch?v=..." data-vf="youtubeUrl" data-idx="${idx}" /></div>
+      <div class="field"><label>Kısa Açıklama</label><textarea rows="2" data-vf="description" data-idx="${idx}">${escapeVal(v.description || "")}</textarea></div>
+    </div>`).join("");
+  wrap.querySelectorAll("[data-vf]").forEach((el) => el.addEventListener("input", () => { siteData.videos[Number(el.dataset.idx)][el.dataset.vf] = el.value; }));
+  wrap.querySelectorAll("[data-v-del]").forEach((btn) => btn.addEventListener("click", () => { siteData.videos.splice(Number(btn.dataset.vDel), 1); renderVideosEditor(); }));
+}
+document.getElementById("addVideoBtn").addEventListener("click", () => {
+  siteData.videos = siteData.videos || [];
+  siteData.videos.unshift({ id: `video-${Date.now()}`, title: "Yeni Video", category: "Söyleşi", date: "2026", youtubeUrl: "", description: "" });
+  renderVideosEditor();
+});
 
 function renderAboutEditors() {
   const eduWrap = document.getElementById("eduEditor");
@@ -374,7 +406,12 @@ document.getElementById("importJsonFile").addEventListener("change", (e) => {
 });
 document.getElementById("resetDefaultBtn").addEventListener("click", () => {
   if (!confirm("Tüm içerikler varsayılan başlangıç metinlerine dönecek. Emin misiniz?")) return;
-  siteData = { ...structuredClone(DEFAULT_SITE_DATA), splash: { ...DEFAULT_SPLASH } };
+  siteData = {
+    ...structuredClone(DEFAULT_SITE_DATA),
+    splash: { ...DEFAULT_SPLASH },
+    navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels },
+    videos: []
+  };
   populateAllForms(); setStatus("Varsayılana döndü — Yayınlamak için kaydedin");
 });
 

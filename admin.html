@@ -41,6 +41,7 @@
         <button class="side-btn" data-tab="egitimler">Eğitimler</button>
         <button class="side-btn" data-tab="kitaplar">Kitaplar</button>
         <button class="side-btn" data-tab="videolar">Videolar (YouTube)</button>
+        <button class="side-btn" data-tab="haberler">Haberler / Basında</button>
         <button class="side-btn" data-tab="hakkimda">Hakkımda</button>
         <button class="side-btn" data-tab="mesajlar">Gelen Mesajlar <span id="msgCountBadge" class="badge">0</span></button>
         <button class="side-btn" data-tab="yedek">Yedekleme (JSON)</button>
@@ -123,7 +124,7 @@
           </div>
           <div class="panel-card">
             <div class="card-head-row">
-              <div><h3>Yeni Başlıklar / Özel Sayfalar</h3><p class="hint">Örn: "Basında", "Duyurular", "Galeri" gibi yeni üst menü başlıkları ekleyin.</p></div>
+              <div><h3>Yeni Başlıklar / Özel Sayfalar</h3><p class="hint">Örn: "Duyurular", "Galeri", "Projeler" gibi yeni üst menü başlıkları ekleyin.</p></div>
               <button class="btn btn-gold" id="addCustomPageBtn">+ Yeni Başlık Ekle</button>
             </div>
             <div id="customPagesEditor" class="items-stack"></div>
@@ -161,6 +162,19 @@
               <button class="btn btn-gold" id="addVideoBtn">+ Yeni Video Ekle</button>
             </div>
             <div id="videosEditor" class="items-stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-haberler" class="tab-panel">
+          <div class="panel-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Basında &amp; Haber Linkleri</h3>
+                <p class="hint">Haber sitelerinde çıkan haberlerinizin başlığını, kaynağını ve linkini ekleyin; sitede tıklanabilir haber kartı olarak görünür.</p>
+              </div>
+              <button class="btn btn-gold" id="addNewsBtn">+ Yeni Haber Ekle</button>
+            </div>
+            <div id="newsEditor" class="items-stack"></div>
           </div>
         </section>
 

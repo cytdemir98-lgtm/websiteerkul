@@ -7,11 +7,17 @@ const DEFAULT_SPLASH = {
   photoUrl: "giris-foto.png"
 };
 
+const DEFAULT_EXTRA_NAV = {
+  videolar: { label: "Videolar", visible: true },
+  haberler: { label: "Haberler", visible: true }
+};
+
 let siteData = {
   ...structuredClone(DEFAULT_SITE_DATA),
   splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) },
-  navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels },
-  videos: Array.isArray(DEFAULT_SITE_DATA.videos) ? structuredClone(DEFAULT_SITE_DATA.videos) : []
+  navLabels: { ...DEFAULT_EXTRA_NAV, ...DEFAULT_SITE_DATA.navLabels },
+  videos: Array.isArray(DEFAULT_SITE_DATA.videos) ? structuredClone(DEFAULT_SITE_DATA.videos) : [],
+  news: Array.isArray(DEFAULT_SITE_DATA.news) ? structuredClone(DEFAULT_SITE_DATA.news) : []
 };
 let currentFilter = "Tümü";
 
@@ -27,14 +33,15 @@ async function loadRemoteData() {
         ...remote,
         general: { ...DEFAULT_SITE_DATA.general, ...(remote.general || {}) },
         splash: { ...DEFAULT_SPLASH, ...(remote.splash || {}) },
-        navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
+        navLabels: { ...DEFAULT_EXTRA_NAV, ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
         hero: { ...DEFAULT_SITE_DATA.hero, ...(remote.hero || {}) },
         about: { ...DEFAULT_SITE_DATA.about, ...(remote.about || {}) },
         customPages: Array.isArray(remote.customPages) ? remote.customPages : [],
         works: Array.isArray(remote.works) ? remote.works : DEFAULT_SITE_DATA.works,
         trainings: Array.isArray(remote.trainings) ? remote.trainings : DEFAULT_SITE_DATA.trainings,
         books: Array.isArray(remote.books) ? remote.books : DEFAULT_SITE_DATA.books,
-        videos: Array.isArray(remote.videos) ? remote.videos : []
+        videos: Array.isArray(remote.videos) ? remote.videos : [],
+        news: Array.isArray(remote.news) ? remote.news : []
       };
     }
   } catch (err) {
@@ -44,6 +51,13 @@ async function loadRemoteData() {
 
 function escapeHtml(str = "") {
   return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function normalizeExternalUrl(url = "") {
+  const trimmed = String(url).trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
 }
 
 function getYouTubeEmbedUrl(url = "") {
@@ -63,7 +77,7 @@ function renderVideoPlayer(url = "", title = "Video") {
   if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(trimmed)) {
     return `<div class="video-embed-wrap"><video controls preload="metadata"><source src="${escapeHtml(trimmed)}" /></video></div>`;
   }
-  return `<a href="${escapeHtml(trimmed)}" target="_blank" rel="noopener noreferrer" class="btn-outline">Videoyu İzle &nearr;</a>`;
+  return `<a href="${escapeHtml(normalizeExternalUrl(trimmed))}" target="_blank" rel="noopener noreferrer" class="btn-outline">Videoyu İzle &nearr;</a>`;
 }
 
 function renderAll() {
@@ -73,7 +87,7 @@ function renderAll() {
   document.getElementById("footerNameText").textContent = siteData.general.footerName;
   document.getElementById("footerCityText").textContent = siteData.general.footerCity;
 
-  const ytUrl = (siteData.general.youtubeUrl || "").trim();
+  const ytUrl = normalizeExternalUrl(siteData.general.youtubeUrl || "");
   const fYtWrap = document.getElementById("footerYoutubeWrap");
   const fYtLink = document.getElementById("footerYoutubeLink");
   const vChWrap = document.getElementById("videosChannelWrap");
@@ -95,6 +109,7 @@ function renderAll() {
   renderTrainings();
   renderBooks();
   renderVideos();
+  renderNews();
   renderAbout();
   renderCustomPages();
   bindNavClicks();
@@ -137,6 +152,7 @@ function renderNavigation() {
   if (nav.egitimler?.visible !== false) items.push({ id: "egitimler", label: nav.egitimler?.label || "Eğitimler" });
   if (nav.kitaplar?.visible !== false) items.push({ id: "kitaplar", label: nav.kitaplar?.label || "Kitaplar" });
   if (nav.videolar?.visible !== false) items.push({ id: "videolar", label: nav.videolar?.label || "Videolar" });
+  if (nav.haberler?.visible !== false) items.push({ id: "haberler", label: nav.haberler?.label || "Haberler" });
   (siteData.customPages || []).forEach((page) => {
     if (page.visible !== false && page.slug && page.title) {
       items.push({ id: `sayfa-${page.slug}`, label: page.title });
@@ -152,6 +168,8 @@ function renderNavigation() {
   document.getElementById("booksPageTitle").textContent = nav.kitaplar?.label || "Kitaplar";
   const vTitle = document.getElementById("videosPageTitle");
   if (vTitle) vTitle.textContent = nav.videolar?.label || "Videolar";
+  const nTitle = document.getElementById("newsPageTitle");
+  if (nTitle) nTitle.textContent = nav.haberler?.label || "Haberler";
   document.getElementById("aboutPageTitle").textContent = nav.hakkimda?.label || "Hakkımda";
 }
 
@@ -168,6 +186,7 @@ function renderHero() {
   if (nav.egitimler?.visible !== false) links.push(`<a href="#egitimler" class="hero-secondary-link" data-nav="egitimler">${escapeHtml(nav.egitimler?.label || "Eğitimler")}</a>`);
   if (nav.kitaplar?.visible !== false) links.push(`<a href="#kitaplar" class="hero-secondary-link" data-nav="kitaplar">${escapeHtml(nav.kitaplar?.label || "Kitaplar")}</a>`);
   if (nav.videolar?.visible !== false) links.push(`<a href="#videolar" class="hero-secondary-link" data-nav="videolar">${escapeHtml(nav.videolar?.label || "Videolar")}</a>`);
+  if (nav.haberler?.visible !== false) links.push(`<a href="#haberler" class="hero-secondary-link" data-nav="haberler">${escapeHtml(nav.haberler?.label || "Haberler")}</a>`);
   document.getElementById("heroActions").innerHTML = links.join(`<span class="hero-sep" aria-hidden="true">&middot;</span>`);
 }
 
@@ -302,6 +321,30 @@ function renderVideos() {
     </article>`).join("");
 }
 
+function renderNews() {
+  const grid = document.getElementById("newsGrid");
+  if (!grid) return;
+  const news = siteData.news || [];
+  if (!news.length) {
+    grid.innerHTML = `<p class="page-subtitle">Henüz haber eklenmedi.</p>`;
+    return;
+  }
+  grid.innerHTML = news.map((n) => {
+    const safeUrl = normalizeExternalUrl(n.url || "");
+    return `
+      <article class="news-card">
+        ${n.imageUrl ? `<img src="${n.imageUrl}" alt="${escapeHtml(n.title)}" class="news-card-img" />` : ""}
+        <div class="work-meta">
+          ${n.source ? `<span class="work-badge">${escapeHtml(n.source)}</span>` : ""}
+          ${n.date ? `<span>${escapeHtml(n.date)}</span>` : ""}
+        </div>
+        <h3 class="news-card-title">${escapeHtml(n.title)}</h3>
+        ${n.summary ? `<p class="news-card-summary">${escapeHtml(n.summary)}</p>` : ""}
+        ${safeUrl ? `<div class="news-card-footer"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline">Habere Git &nearr;</a></div>` : ""}
+      </article>`;
+  }).join("");
+}
+
 function openBookModal(index) {
   const book = siteData.books[index];
   if (!book) return;
@@ -333,7 +376,10 @@ function renderCustomPages() {
           </div>
           ${page.imageUrl ? `<div class="custom-page-banner"><img src="${page.imageUrl}" alt="${escapeHtml(page.title)}" /></div>` : ""}
           ${page.body ? `<div class="custom-page-body">${page.body.split("\n").filter((l) => l.trim()).map((p, idx) => `<p class="${idx === 0 ? "drop-cap" : ""}">${escapeHtml(p)}</p>`).join("")}</div>` : ""}
-          ${(page.items || []).length ? `<div class="custom-cards-grid">${page.items.map((card) => `<article class="custom-item-card">${card.imageUrl ? `<img src="${card.imageUrl}" alt="${escapeHtml(card.title)}" class="custom-item-img" />` : ""}${card.date ? `<span class="timeline-year">${escapeHtml(card.date)}</span>` : ""}<h3 class="training-title">${escapeHtml(card.title)}</h3><p class="training-desc">${escapeHtml(card.description)}</p></article>`).join("")}</div>` : ""}
+          ${(page.items || []).length ? `<div class="custom-cards-grid">${page.items.map((card) => {
+            const safeLink = normalizeExternalUrl(card.linkUrl || "");
+            return `<article class="custom-item-card">${card.imageUrl ? `<img src="${card.imageUrl}" alt="${escapeHtml(card.title)}" class="custom-item-img" />` : ""}${card.date ? `<span class="timeline-year">${escapeHtml(card.date)}</span>` : ""}<h3 class="training-title">${escapeHtml(card.title)}</h3><p class="training-desc">${escapeHtml(card.description)}</p>${safeLink ? `<div class="news-card-footer"><a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn-outline">Habere Git &nearr;</a></div>` : ""}</article>`;
+          }).join("")}</div>` : ""}
         </div>
       </section>`).join("");
 }

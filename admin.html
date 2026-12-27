@@ -40,6 +40,7 @@
         <button class="side-btn" data-tab="calismalar">Çalışmalar</button>
         <button class="side-btn" data-tab="egitimler">Eğitimler</button>
         <button class="side-btn" data-tab="kitaplar">Kitaplar</button>
+        <button class="side-btn" data-tab="videolar">Videolar (YouTube)</button>
         <button class="side-btn" data-tab="hakkimda">Hakkımda</button>
         <button class="side-btn" data-tab="mesajlar">Gelen Mesajlar <span id="msgCountBadge" class="badge">0</span></button>
         <button class="side-btn" data-tab="yedek">Yedekleme (JSON)</button>
@@ -72,6 +73,7 @@
               <div class="field"><label>Alt Bilgi (Telif)</label><input type="text" id="gFooterName" /></div>
               <div class="field"><label>Alt Bilgi (Şehir)</label><input type="text" id="gFooterCity" /></div>
             </div>
+            <div class="field"><label>YouTube Kanal Linki (İsteğe bağlı)</label><input type="url" id="gYoutubeUrl" placeholder="https://www.youtube.com/@kanaliniz" /></div>
           </div>
 
           <div class="panel-card">
@@ -146,6 +148,19 @@
           <div class="panel-card">
             <div class="card-head-row"><h3>Kitaplar</h3><button class="btn btn-gold" id="addBookBtn">+ Yeni Kitap Ekle</button></div>
             <div id="booksEditor" class="items-stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-videolar" class="tab-panel">
+          <div class="panel-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Videolar &amp; YouTube İçerikleri</h3>
+                <p class="hint">YouTube video linki (normal, youtu.be veya Shorts) yapıştırdığınızda sitede otomatik oynatıcı olarak görünür.</p>
+              </div>
+              <button class="btn btn-gold" id="addVideoBtn">+ Yeni Video Ekle</button>
+            </div>
+            <div id="videosEditor" class="items-stack"></div>
           </div>
         </section>
 

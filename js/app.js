@@ -9,7 +9,9 @@ const DEFAULT_SPLASH = {
 
 let siteData = {
   ...structuredClone(DEFAULT_SITE_DATA),
-  splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) }
+  splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) },
+  navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels },
+  videos: Array.isArray(DEFAULT_SITE_DATA.videos) ? structuredClone(DEFAULT_SITE_DATA.videos) : []
 };
 let currentFilter = "Tümü";
 
@@ -25,13 +27,14 @@ async function loadRemoteData() {
         ...remote,
         general: { ...DEFAULT_SITE_DATA.general, ...(remote.general || {}) },
         splash: { ...DEFAULT_SPLASH, ...(remote.splash || {}) },
-        navLabels: { ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
+        navLabels: { videolar: { label: "Videolar", visible: true }, ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
         hero: { ...DEFAULT_SITE_DATA.hero, ...(remote.hero || {}) },
         about: { ...DEFAULT_SITE_DATA.about, ...(remote.about || {}) },
         customPages: Array.isArray(remote.customPages) ? remote.customPages : [],
         works: Array.isArray(remote.works) ? remote.works : DEFAULT_SITE_DATA.works,
         trainings: Array.isArray(remote.trainings) ? remote.trainings : DEFAULT_SITE_DATA.trainings,
-        books: Array.isArray(remote.books) ? remote.books : DEFAULT_SITE_DATA.books
+        books: Array.isArray(remote.books) ? remote.books : DEFAULT_SITE_DATA.books,
+        videos: Array.isArray(remote.videos) ? remote.videos : []
       };
     }
   } catch (err) {
@@ -43,18 +46,55 @@ function escapeHtml(str = "") {
   return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+function getYouTubeEmbedUrl(url = "") {
+  const trimmed = String(url).trim();
+  if (!trimmed) return "";
+  const match = trimmed.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return match ? `https://www.youtube.com/embed/${match[1]}` : "";
+}
+
+function renderVideoPlayer(url = "", title = "Video") {
+  const trimmed = String(url).trim();
+  if (!trimmed) return "";
+  const embed = getYouTubeEmbedUrl(trimmed);
+  if (embed) {
+    return `<div class="video-embed-wrap"><iframe src="${embed}" title="${escapeHtml(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+  }
+  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(trimmed)) {
+    return `<div class="video-embed-wrap"><video controls preload="metadata"><source src="${escapeHtml(trimmed)}" /></video></div>`;
+  }
+  return `<a href="${escapeHtml(trimmed)}" target="_blank" rel="noopener noreferrer" class="btn-outline">Videoyu İzle &nearr;</a>`;
+}
+
 function renderAll() {
   document.title = siteData.general.siteTitle;
   document.getElementById("brandNameText").textContent = siteData.general.brandName;
   document.getElementById("drawerBrandText").textContent = siteData.general.brandName;
   document.getElementById("footerNameText").textContent = siteData.general.footerName;
   document.getElementById("footerCityText").textContent = siteData.general.footerCity;
+
+  const ytUrl = (siteData.general.youtubeUrl || "").trim();
+  const fYtWrap = document.getElementById("footerYoutubeWrap");
+  const fYtLink = document.getElementById("footerYoutubeLink");
+  const vChWrap = document.getElementById("videosChannelWrap");
+  const vChLink = document.getElementById("videosChannelLink");
+  if (ytUrl) {
+    if (fYtLink) fYtLink.href = ytUrl;
+    if (fYtWrap) fYtWrap.classList.remove("hidden");
+    if (vChLink) vChLink.href = ytUrl;
+    if (vChWrap) vChWrap.classList.remove("hidden");
+  } else {
+    if (fYtWrap) fYtWrap.classList.add("hidden");
+    if (vChWrap) vChWrap.classList.add("hidden");
+  }
+
   renderSplash();
   renderNavigation();
   renderHero();
   renderWorksSection();
   renderTrainings();
   renderBooks();
+  renderVideos();
   renderAbout();
   renderCustomPages();
   bindNavClicks();
@@ -96,6 +136,7 @@ function renderNavigation() {
   if (nav.calismalar?.visible !== false) items.push({ id: "calismalar", label: nav.calismalar?.label || "Çalışmalar" });
   if (nav.egitimler?.visible !== false) items.push({ id: "egitimler", label: nav.egitimler?.label || "Eğitimler" });
   if (nav.kitaplar?.visible !== false) items.push({ id: "kitaplar", label: nav.kitaplar?.label || "Kitaplar" });
+  if (nav.videolar?.visible !== false) items.push({ id: "videolar", label: nav.videolar?.label || "Videolar" });
   (siteData.customPages || []).forEach((page) => {
     if (page.visible !== false && page.slug && page.title) {
       items.push({ id: `sayfa-${page.slug}`, label: page.title });
@@ -109,6 +150,8 @@ function renderNavigation() {
   document.getElementById("worksPageTitle").textContent = nav.calismalar?.label || "Çalışmalar";
   document.getElementById("trainingsPageTitle").textContent = nav.egitimler?.label || "Eğitimler";
   document.getElementById("booksPageTitle").textContent = nav.kitaplar?.label || "Kitaplar";
+  const vTitle = document.getElementById("videosPageTitle");
+  if (vTitle) vTitle.textContent = nav.videolar?.label || "Videolar";
   document.getElementById("aboutPageTitle").textContent = nav.hakkimda?.label || "Hakkımda";
 }
 
@@ -124,6 +167,7 @@ function renderHero() {
   if (nav.calismalar?.visible !== false) links.push(`<a href="#calismalar" class="hero-primary-link" data-nav="calismalar">${escapeHtml(hero.primaryCta || "Çalışmaları Keşfet")} <span aria-hidden="true">&rarr;</span></a>`);
   if (nav.egitimler?.visible !== false) links.push(`<a href="#egitimler" class="hero-secondary-link" data-nav="egitimler">${escapeHtml(nav.egitimler?.label || "Eğitimler")}</a>`);
   if (nav.kitaplar?.visible !== false) links.push(`<a href="#kitaplar" class="hero-secondary-link" data-nav="kitaplar">${escapeHtml(nav.kitaplar?.label || "Kitaplar")}</a>`);
+  if (nav.videolar?.visible !== false) links.push(`<a href="#videolar" class="hero-secondary-link" data-nav="videolar">${escapeHtml(nav.videolar?.label || "Videolar")}</a>`);
   document.getElementById("heroActions").innerHTML = links.join(`<span class="hero-sep" aria-hidden="true">&middot;</span>`);
 }
 
@@ -169,6 +213,7 @@ function openWorkReader(index) {
     <div class="work-meta"><span class="work-badge">${escapeHtml(work.category)}</span><span>${escapeHtml(work.date)}</span><span>&middot;</span><span>${escapeHtml(work.readTime)}</span></div>
     <h3 class="reader-title">${escapeHtml(work.title)}</h3>
     ${work.imageUrl ? `<img src="${work.imageUrl}" alt="${escapeHtml(work.title)}" class="reader-cover-img" />` : ""}
+    ${work.videoUrl ? `<div class="work-video-wrap">${renderVideoPlayer(work.videoUrl, work.title)}</div>` : ""}
     <div class="reader-body">${(work.paragraphs || []).map((p, idx) => `<p class="${idx === 0 ? "drop-cap" : ""}">${escapeHtml(p)}</p>`).join("")}</div>
     <div class="reader-footer">
       <div>${prevIndex !== null ? `<button class="reader-nav-btn" data-jump="${prevIndex}">&larr; Önceki Çalışma</button>` : ""}</div>
@@ -235,6 +280,26 @@ function renderBooks() {
   grid.querySelectorAll("[data-book-modal]").forEach((btn) => {
     btn.addEventListener("click", () => openBookModal(Number(btn.dataset.bookModal)));
   });
+}
+
+function renderVideos() {
+  const grid = document.getElementById("videosGrid");
+  if (!grid) return;
+  const videos = siteData.videos || [];
+  if (!videos.length) {
+    grid.innerHTML = `<p class="page-subtitle">Henüz video eklenmedi.</p>`;
+    return;
+  }
+  grid.innerHTML = videos.map((v) => `
+    <article class="video-card">
+      ${renderVideoPlayer(v.youtubeUrl, v.title)}
+      <div class="work-meta">
+        ${v.category ? `<span class="work-badge">${escapeHtml(v.category)}</span>` : ""}
+        ${v.date ? `<span>${escapeHtml(v.date)}</span>` : ""}
+      </div>
+      <h3 class="video-card-title">${escapeHtml(v.title)}</h3>
+      ${v.description ? `<p class="video-card-desc">${escapeHtml(v.description)}</p>` : ""}
+    </article>`).join("");
 }
 
 function openBookModal(index) {

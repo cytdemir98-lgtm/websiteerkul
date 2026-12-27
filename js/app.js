@@ -102,7 +102,6 @@ function renderAll() {
     if (vChWrap) vChWrap.classList.add("hidden");
   }
 
-  renderSplash();
   renderNavigation();
   renderHero();
   renderWorksSection();
@@ -132,8 +131,13 @@ function renderSplash() {
   const btnEl = document.getElementById("enterSiteBtn");
 
   if (photoEl) {
+    photoEl.onload = () => { photoEl.style.opacity = "1"; };
+    photoEl.onerror = () => { photoEl.style.opacity = "1"; };
     photoEl.src = splash.photoUrl || "giris-foto.png";
     photoEl.alt = splash.title || siteData.general.brandName;
+    if (photoEl.complete && photoEl.naturalWidth > 0) {
+      photoEl.style.opacity = "1";
+    }
   }
   if (nameEl) {
     nameEl.textContent = splash.title || "Dr. Yusuf ERKUL";
@@ -422,6 +426,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderAll();
   await loadRemoteData();
   renderAll();
+  renderSplash();
 
   const initialHash = window.location.hash.replace("#", "") || "anasayfa";
   setActiveView(initialHash);

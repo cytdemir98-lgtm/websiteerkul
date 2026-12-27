@@ -369,6 +369,47 @@ document.getElementById("addVideoBtn").addEventListener("click", () => {
   renderVideosEditor();
 });
 
+async function fetchNewsMeta(idx, btnEl) {
+  const item = siteData.news[idx];
+  const url = (item?.url || "").trim();
+  if (!url) {
+    setStatus("Önce haber linkini yapıştırın.", true);
+    return;
+  }
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "Çekiliyor...";
+  }
+  setStatus("Haber bilgileri çekiliyor...");
+  try {
+    const res = await fetch("/api/fetch-news", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setStatus(data.error || "Haber bilgileri alınamadı.", true);
+      return;
+    }
+    if (data.url) item.url = data.url;
+    if (data.title) item.title = data.title;
+    if (data.summary) item.summary = data.summary;
+    if (data.imageUrl) item.imageUrl = data.imageUrl;
+    if (data.source) item.source = data.source;
+    if (data.date) item.date = data.date;
+    renderNewsEditor();
+    setStatus("Haber bilgileri çekildi — Yayınlamak için kaydedin");
+  } catch {
+    setStatus("Sunucuya bağlanılamadı.", true);
+  } finally {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = "Bilgileri Çek";
+    }
+  }
+}
+
 function renderNewsEditor() {
   siteData.news = siteData.news || [];
   const wrap = document.getElementById("newsEditor");
@@ -376,25 +417,46 @@ function renderNewsEditor() {
   wrap.innerHTML = siteData.news.map((n, idx) => `
     <div class="item-box">
       <div class="item-box-head"><span class="item-box-title">${escapeVal(n.title || "Yeni Haber")}</span><button class="btn btn-danger btn-sm" data-n-del="${idx}">Sil</button></div>
+      <div class="field">
+        <label>Haber Linki (URL) — Yapıştırınca otomatik çeker</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="url" style="flex:1;" value="${escapeVal(n.url || "")}" placeholder="https://www.habersitesi.com/haber-linki" data-nf="url" data-idx="${idx}" />
+          <button type="button" class="btn btn-gold btn-sm" data-n-fetch="${idx}">Bilgileri Çek</button>
+        </div>
+      </div>
       <div class="grid-3">
         <div class="field"><label>Haber Başlığı</label><input type="text" value="${escapeVal(n.title)}" data-nf="title" data-idx="${idx}" /></div>
         <div class="field"><label>Haber Kaynağı / Site Adı</label><input type="text" value="${escapeVal(n.source || "")}" placeholder="Örn. Anadolu Ajansı, TRT Haber" data-nf="source" data-idx="${idx}" /></div>
         <div class="field"><label>Tarih</label><input type="text" value="${escapeVal(n.date || "")}" placeholder="Örn. Aralık 2026" data-nf="date" data-idx="${idx}" /></div>
       </div>
-      <div class="field"><label>Haber Linki (URL)</label><input type="url" value="${escapeVal(n.url || "")}" placeholder="https://www.habersitesi.com/haber-linki" data-nf="url" data-idx="${idx}" /></div>
       <div class="field"><label>Kısa Özet</label><textarea rows="2" data-nf="summary" data-idx="${idx}">${escapeVal(n.summary || "")}</textarea></div>
       <div class="grid-2">
         <div class="field"><label>Haber Görseli URL (İsteğe bağlı)</label><input type="text" value="${escapeVal(n.imageUrl || "")}" data-nf="imageUrl" data-idx="${idx}" /></div>
         <div class="field"><label>Veya Bilgisayardan Yükle</label><input type="file" accept="image/*" data-n-file="${idx}" /></div>
       </div>
     </div>`).join("");
+
   wrap.querySelectorAll("[data-nf]").forEach((el) => el.addEventListener("input", () => { siteData.news[Number(el.dataset.idx)][el.dataset.nf] = el.value; }));
+  wrap.querySelectorAll('[data-nf="url"]').forEach((inp) => {
+    inp.addEventListener("paste", () => {
+      const idx = Number(inp.dataset.idx);
+      const btn = wrap.querySelector(`[data-n-fetch="${idx}"]`);
+      setTimeout(() => {
+        siteData.news[idx].url = inp.value.trim();
+        const curTitle = (siteData.news[idx].title || "").trim();
+        if (siteData.news[idx].url && (!curTitle || curTitle === "Yeni Haber")) {
+          fetchNewsMeta(idx, btn);
+        }
+      }, 60);
+    });
+  });
+  wrap.querySelectorAll("[data-n-fetch]").forEach((btn) => btn.addEventListener("click", () => fetchNewsMeta(Number(btn.dataset.nFetch), btn)));
   wrap.querySelectorAll("[data-n-file]").forEach((inp) => inp.addEventListener("change", async () => { if (!inp.files[0]) return; siteData.news[Number(inp.dataset.nFile)].imageUrl = await compressImageFile(inp.files[0], 800, 0.8); renderNewsEditor(); }));
   wrap.querySelectorAll("[data-n-del]").forEach((btn) => btn.addEventListener("click", () => { siteData.news.splice(Number(btn.dataset.nDel), 1); renderNewsEditor(); }));
 }
 document.getElementById("addNewsBtn").addEventListener("click", () => {
   siteData.news = siteData.news || [];
-  siteData.news.unshift({ id: `haber-${Date.now()}`, title: "Yeni Haber", source: "Basında", date: "2026", url: "", summary: "", imageUrl: "" });
+  siteData.news.unshift({ id: `haber-${Date.now()}`, title: "Yeni Haber", source: "", date: "", url: "", summary: "", imageUrl: "" });
   renderNewsEditor();
 });
 

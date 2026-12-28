@@ -1,20 +1,12 @@
 import { DEFAULT_SITE_DATA } from "./default-data.js";
 
-const DEFAULT_SPLASH = {
-  enabled: true,
-  title: "Dr. Yusuf ERKUL",
-  btnText: "KEŞFET",
-  photoUrl: "giris-foto.png"
-};
-
 const DEFAULT_EXTRA_NAV = {
   videolar: { label: "Videolar", visible: true },
-  haberler: { label: "Haberler", visible: true }
+  haberler: { label: "Basın Arşivi", visible: true }
 };
 
 let siteData = {
   ...structuredClone(DEFAULT_SITE_DATA),
-  splash: { ...DEFAULT_SPLASH, ...(DEFAULT_SITE_DATA.splash || {}) },
   navLabels: { ...DEFAULT_EXTRA_NAV, ...DEFAULT_SITE_DATA.navLabels },
   videos: Array.isArray(DEFAULT_SITE_DATA.videos) ? structuredClone(DEFAULT_SITE_DATA.videos) : [],
   news: Array.isArray(DEFAULT_SITE_DATA.news) ? structuredClone(DEFAULT_SITE_DATA.news) : []
@@ -32,7 +24,6 @@ async function loadRemoteData() {
         ...structuredClone(DEFAULT_SITE_DATA),
         ...remote,
         general: { ...DEFAULT_SITE_DATA.general, ...(remote.general || {}) },
-        splash: { ...DEFAULT_SPLASH, ...(remote.splash || {}) },
         navLabels: { ...DEFAULT_EXTRA_NAV, ...DEFAULT_SITE_DATA.navLabels, ...(remote.navLabels || {}) },
         hero: { ...DEFAULT_SITE_DATA.hero, ...(remote.hero || {}) },
         about: { ...DEFAULT_SITE_DATA.about, ...(remote.about || {}) },
@@ -104,6 +95,7 @@ function renderAll() {
 
   renderNavigation();
   renderHero();
+  renderPinnedShowcase();
   renderWorksSection();
   renderTrainings();
   renderBooks();
@@ -114,41 +106,7 @@ function renderAll() {
   bindNavClicks();
 }
 
-function renderSplash() {
-  const splashEl = document.getElementById("splashScreen");
-  if (!splashEl || splashEl.classList.contains("splash-hide")) return;
-
-  const splash = { ...DEFAULT_SPLASH, ...(siteData.splash || {}) };
-
-  if (splash.enabled === false) {
-    splashEl.remove();
-    document.body.style.overflow = "";
-    return;
-  }
-
-  const photoEl = splashEl.querySelector(".splash-photo");
-  const nameEl = splashEl.querySelector(".splash-name");
-  const btnEl = document.getElementById("enterSiteBtn");
-
-  if (photoEl) {
-    photoEl.onload = () => { photoEl.style.opacity = "1"; };
-    photoEl.onerror = () => { photoEl.style.opacity = "1"; };
-    photoEl.src = splash.photoUrl || "giris-foto.png";
-    photoEl.alt = splash.title || siteData.general.brandName;
-    if (photoEl.complete && photoEl.naturalWidth > 0) {
-      photoEl.style.opacity = "1";
-    }
-  }
-  if (nameEl) {
-    nameEl.textContent = splash.title || "Dr. Yusuf ERKUL";
-  }
-  if (btnEl) {
-    btnEl.innerHTML = `${escapeHtml(splash.btnText || "KEŞFET")} <span aria-hidden="true">&rarr;</span>`;
-  }
-}
-
 function renderNavigation() {
-  const desktopNav = document.getElementById("desktopNav");
   const drawerNav = document.getElementById("drawerNav");
   const nav = siteData.navLabels;
   const items = [];
@@ -156,7 +114,7 @@ function renderNavigation() {
   if (nav.egitimler?.visible !== false) items.push({ id: "egitimler", label: nav.egitimler?.label || "Eğitimler" });
   if (nav.kitaplar?.visible !== false) items.push({ id: "kitaplar", label: nav.kitaplar?.label || "Kitaplar" });
   if (nav.videolar?.visible !== false) items.push({ id: "videolar", label: nav.videolar?.label || "Videolar" });
-  if (nav.haberler?.visible !== false) items.push({ id: "haberler", label: nav.haberler?.label || "Haberler" });
+  if (nav.haberler?.visible !== false) items.push({ id: "haberler", label: nav.haberler?.label || "Basın Arşivi" });
   (siteData.customPages || []).forEach((page) => {
     if (page.visible !== false && page.slug && page.title) {
       items.push({ id: `sayfa-${page.slug}`, label: page.title });
@@ -164,8 +122,10 @@ function renderNavigation() {
   });
   if (nav.hakkimda?.visible !== false) items.push({ id: "hakkimda", label: nav.hakkimda?.label || "Hakkımda" });
 
-  desktopNav.innerHTML = items.map((item) => `<a href="#${item.id}" class="nav-link" data-nav="${item.id}">${escapeHtml(item.label)}</a>`).join("");
-  drawerNav.innerHTML = `<a href="#anasayfa" class="drawer-link" data-nav="anasayfa">Ana Sayfa</a>` + items.map((item) => `<a href="#${item.id}" class="drawer-link" data-nav="${item.id}">${escapeHtml(item.label)}</a>`).join("");
+  drawerNav.innerHTML =
+    `<a href="#anasayfa" class="drawer-link" data-nav="anasayfa">Ana Sayfa</a>` +
+    items.map((item) => `<a href="#${item.id}" class="drawer-link" data-nav="${item.id}">${escapeHtml(item.label)}</a>`).join("") +
+    `<a href="#iletisim" class="drawer-link" data-nav="iletisim">İletişim</a>`;
 
   document.getElementById("worksPageTitle").textContent = nav.calismalar?.label || "Çalışmalar";
   document.getElementById("trainingsPageTitle").textContent = nav.egitimler?.label || "Eğitimler";
@@ -173,25 +133,91 @@ function renderNavigation() {
   const vTitle = document.getElementById("videosPageTitle");
   if (vTitle) vTitle.textContent = nav.videolar?.label || "Videolar";
   const nTitle = document.getElementById("newsPageTitle");
-  if (nTitle) nTitle.textContent = nav.haberler?.label || "Haberler";
+  if (nTitle) nTitle.textContent = nav.haberler?.label || "Basın Arşivi";
   document.getElementById("aboutPageTitle").textContent = nav.hakkimda?.label || "Hakkımda";
 }
 
 function renderHero() {
   const hero = siteData.hero;
-  document.getElementById("heroQuoteBlock").innerHTML = `<h1 class="hero-lead">${hero.lead}</h1>` + (hero.paragraphs || []).map((p) => `<p class="hero-paragraph">${p}</p>`).join("");
+  document.getElementById("heroQuoteBlock").innerHTML =
+    `<h1 class="hero-lead">${hero.lead}</h1>` +
+    (hero.paragraphs || []).map((p) => `<p class="hero-paragraph">${p}</p>`).join("");
   const photo = document.getElementById("heroPhotoImg");
   photo.src = hero.photoUrl || "yusuf-erkul.jpg";
   photo.alt = hero.photoAlt || siteData.general.brandName;
+}
 
-  const nav = siteData.navLabels;
-  const links = [];
-  if (nav.calismalar?.visible !== false) links.push(`<a href="#calismalar" class="hero-primary-link" data-nav="calismalar">${escapeHtml(hero.primaryCta || "Çalışmaları Keşfet")} <span aria-hidden="true">&rarr;</span></a>`);
-  if (nav.egitimler?.visible !== false) links.push(`<a href="#egitimler" class="hero-secondary-link" data-nav="egitimler">${escapeHtml(nav.egitimler?.label || "Eğitimler")}</a>`);
-  if (nav.kitaplar?.visible !== false) links.push(`<a href="#kitaplar" class="hero-secondary-link" data-nav="kitaplar">${escapeHtml(nav.kitaplar?.label || "Kitaplar")}</a>`);
-  if (nav.videolar?.visible !== false) links.push(`<a href="#videolar" class="hero-secondary-link" data-nav="videolar">${escapeHtml(nav.videolar?.label || "Videolar")}</a>`);
-  if (nav.haberler?.visible !== false) links.push(`<a href="#haberler" class="hero-secondary-link" data-nav="haberler">${escapeHtml(nav.haberler?.label || "Haberler")}</a>`);
-  document.getElementById("heroActions").innerHTML = links.join(`<span class="hero-sep" aria-hidden="true">&middot;</span>`);
+function renderPinnedShowcase() {
+  const section = document.getElementById("pinnedShowcase");
+  const grid = document.getElementById("pinnedGrid");
+  if (!section || !grid) return;
+
+  const pinned = [];
+  (siteData.news || []).forEach((item, idx) => {
+    if (item.pinned) pinned.push({ type: "haber", badge: item.source || "Basın Arşivi", date: item.date, title: item.title, desc: item.summary, imageUrl: item.imageUrl, linkUrl: item.url, linkLabel: item.linkLabel || "Habere Git", pinnedAt: item.pinnedAt || 0, idx });
+  });
+  (siteData.videos || []).forEach((item, idx) => {
+    if (item.pinned) pinned.push({ type: "video", badge: item.category || "Video", date: item.date, title: item.title, desc: item.description, youtubeUrl: item.youtubeUrl, linkUrl: item.linkUrl || item.youtubeUrl, linkLabel: item.linkLabel || "Videoyu Aç", pinnedAt: item.pinnedAt || 0, idx });
+  });
+  (siteData.books || []).forEach((item, idx) => {
+    if (item.pinned) pinned.push({ type: "kitap", badge: "Kitap", date: item.year, title: item.title, desc: item.summary || item.quote, imageUrl: item.coverImage, linkUrl: item.linkUrl, linkLabel: item.linkLabel || "İncele", pinnedAt: item.pinnedAt || 0, idx });
+  });
+  (siteData.trainings || []).forEach((item, idx) => {
+    if (item.pinned) pinned.push({ type: "egitim", badge: item.format || "Eğitim", date: item.duration, title: item.title, desc: item.desc, linkUrl: item.linkUrl, linkLabel: item.linkLabel || "Bağlantıya Git", pinnedAt: item.pinnedAt || 0, idx });
+  });
+  (siteData.works || []).forEach((item, idx) => {
+    if (item.pinned) pinned.push({ type: "calisma", badge: item.category || "Çalışma", date: item.date, title: item.title, desc: item.excerpt, imageUrl: item.imageUrl, linkUrl: item.linkUrl, linkLabel: item.linkLabel || "Kaynağa Git", pinnedAt: item.pinnedAt || 0, idx });
+  });
+
+  pinned.sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
+  const topThree = pinned.slice(0, 3);
+
+  if (!topThree.length) {
+    section.classList.add("hidden");
+    return;
+  }
+
+  section.classList.remove("hidden");
+  grid.innerHTML = topThree.map((p) => {
+    const safeUrl = normalizeExternalUrl(p.linkUrl || "");
+    const mediaHtml = p.type === "video" && p.youtubeUrl
+      ? renderVideoPlayer(p.youtubeUrl, p.title)
+      : (p.imageUrl ? `<img src="${p.imageUrl}" alt="${escapeHtml(p.title)}" class="pinned-img" />` : "");
+
+    let actionBtn = "";
+    if (safeUrl) {
+      actionBtn = `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline">${escapeHtml(p.linkLabel)} &nearr;</a>`;
+    } else if (p.type === "calisma") {
+      actionBtn = `<button type="button" class="btn-outline" data-pinned-work="${p.idx}">Okumaya Başla &rarr;</button>`;
+    } else if (p.type === "kitap") {
+      actionBtn = `<button type="button" class="btn-outline" data-pinned-book="${p.idx}">Alıntı &amp; Detay</button>`;
+    } else if (p.type === "egitim") {
+      actionBtn = `<button type="button" class="btn-outline" data-nav="egitimler">Eğitimlere Git &rarr;</button>`;
+    }
+
+    return `
+      <article class="pinned-card">
+        ${mediaHtml}
+        <div class="work-meta">
+          <span class="work-badge">${escapeHtml(p.badge)}</span>
+          ${p.date ? `<span>${escapeHtml(p.date)}</span>` : ""}
+        </div>
+        <h3 class="pinned-title">${escapeHtml(p.title)}</h3>
+        ${p.desc ? `<p class="pinned-desc">${escapeHtml(p.desc)}</p>` : ""}
+        ${actionBtn ? `<div class="pinned-actions">${actionBtn}</div>` : ""}
+      </article>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-pinned-work]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.location.hash = "calismalar";
+      setActiveView("calismalar");
+      openWorkReader(Number(btn.dataset.pinnedWork));
+    });
+  });
+  grid.querySelectorAll("[data-pinned-book]").forEach((btn) => {
+    btn.addEventListener("click", () => openBookModal(Number(btn.dataset.pinnedBook)));
+  });
 }
 
 function renderWorksSection() {
@@ -209,11 +235,15 @@ function renderWorksSection() {
 
   listEl.innerHTML = filtered.map((work) => {
     const realIndex = siteData.works.indexOf(work);
+    const safeUrl = normalizeExternalUrl(work.linkUrl || "");
     return `<article class="work-card" tabindex="0" role="button" data-work-index="${realIndex}">
       <div class="work-meta"><span class="work-badge">${escapeHtml(work.category)}</span><span>${escapeHtml(work.date)}</span><span>&middot;</span><span>${escapeHtml(work.readTime)}</span></div>
       <h3 class="work-card-title">${escapeHtml(work.title)}</h3>
       <p class="work-card-excerpt">${escapeHtml(work.excerpt)}</p>
-      <span class="work-read-more">Okumaya Başla &rarr;</span>
+      <div class="work-card-actions">
+        <span class="work-read-more">Okumaya Başla &rarr;</span>
+        ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline" onclick="event.stopPropagation()">${escapeHtml(work.linkLabel || "Kaynağa Git")} &nearr;</a>` : ""}
+      </div>
     </article>`;
   }).join("");
 
@@ -230,6 +260,7 @@ function openWorkReader(index) {
   const reader = document.getElementById("workReader");
   const prevIndex = index > 0 ? index - 1 : null;
   const nextIndex = index < siteData.works.length - 1 ? index + 1 : null;
+  const safeUrl = normalizeExternalUrl(work.linkUrl || "");
 
   reader.innerHTML = `
     <button class="reader-back" id="readerBackBtn">&larr; Çalışmalara Dön</button>
@@ -238,6 +269,7 @@ function openWorkReader(index) {
     ${work.imageUrl ? `<img src="${work.imageUrl}" alt="${escapeHtml(work.title)}" class="reader-cover-img" />` : ""}
     ${work.videoUrl ? `<div class="work-video-wrap">${renderVideoPlayer(work.videoUrl, work.title)}</div>` : ""}
     <div class="reader-body">${(work.paragraphs || []).map((p, idx) => `<p class="${idx === 0 ? "drop-cap" : ""}">${escapeHtml(p)}</p>`).join("")}</div>
+    ${safeUrl ? `<div style="margin-top:1.75rem;"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline">${escapeHtml(work.linkLabel || "Kaynağa Git")} &nearr;</a></div>` : ""}
     <div class="reader-footer">
       <div>${prevIndex !== null ? `<button class="reader-nav-btn" data-jump="${prevIndex}">&larr; Önceki Çalışma</button>` : ""}</div>
       <div>${nextIndex !== null ? `<button class="reader-nav-btn" data-jump="${nextIndex}">Sonraki Çalışma &rarr;</button>` : ""}</div>
@@ -260,14 +292,20 @@ function closeWorkReader() {
 
 function renderTrainings() {
   const grid = document.getElementById("trainingsGrid");
-  grid.innerHTML = (siteData.trainings || []).map((t, idx) => `
-    <article class="training-card">
-      <div class="training-tags"><span class="training-tag">${escapeHtml(t.format)}</span><span class="training-tag">${escapeHtml(t.duration)}</span><span class="training-tag">${escapeHtml(t.audience)}</span></div>
-      <h3 class="training-title">${escapeHtml(t.title)}</h3>
-      <p class="training-desc">${escapeHtml(t.desc)}</p>
-      ${(t.syllabus || []).length ? `<button class="syllabus-toggle" data-syllabus="${idx}" aria-expanded="false">Müfredat Başlıklarını Gör +</button><ul class="syllabus-list" id="syllabus-${idx}">${t.syllabus.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
-      <div class="training-cta"><button class="btn-outline" data-request-training="${escapeHtml(t.title)}">Eğitim Talebi Oluştur</button></div>
-    </article>`).join("");
+  grid.innerHTML = (siteData.trainings || []).map((t, idx) => {
+    const safeUrl = normalizeExternalUrl(t.linkUrl || "");
+    return `
+      <article class="training-card">
+        <div class="training-tags"><span class="training-tag">${escapeHtml(t.format)}</span><span class="training-tag">${escapeHtml(t.duration)}</span><span class="training-tag">${escapeHtml(t.audience)}</span></div>
+        <h3 class="training-title">${escapeHtml(t.title)}</h3>
+        <p class="training-desc">${escapeHtml(t.desc)}</p>
+        ${(t.syllabus || []).length ? `<button class="syllabus-toggle" data-syllabus="${idx}" aria-expanded="false">Müfredat Başlıklarını Gör +</button><ul class="syllabus-list" id="syllabus-${idx}">${t.syllabus.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
+        <div class="training-cta">
+          <button class="btn-outline" data-request-training="${escapeHtml(t.title)}">Eğitim Talebi Oluştur</button>
+          ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline">${escapeHtml(t.linkLabel || "Programa Git")} &nearr;</a>` : ""}
+        </div>
+      </article>`;
+  }).join("");
 
   grid.querySelectorAll(".syllabus-toggle").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -280,25 +318,30 @@ function renderTrainings() {
 
   grid.querySelectorAll("[data-request-training]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      window.location.hash = "hakkimda";
-      setActiveView("hakkimda");
+      window.location.hash = "iletisim";
+      setActiveView("iletisim");
       document.getElementById("contactSubject").value = "Eğitim Talebi";
       document.getElementById("contactMessage").value = `"${btn.dataset.requestTraining}" programı hakkında detaylı bilgi ve takvim talebinde bulunmak istiyorum.`;
-      setTimeout(() => document.getElementById("iletisimBolumu").scrollIntoView({ behavior: "smooth" }), 120);
     });
   });
 }
 
 function renderBooks() {
   const grid = document.getElementById("booksGrid");
-  grid.innerHTML = (siteData.books || []).map((b, idx) => `
-    <article class="book-card">
-      ${b.coverImage
-        ? `<div class="book-cover book-cover-img-wrap"><img src="${b.coverImage}" alt="${escapeHtml(b.title)}" /></div>`
-        : `<div class="book-cover" style="background: ${b.bg || "linear-gradient(145deg, #2b1d14 0%, #140d09 100%)"};"><span class="book-cover-author">${escapeHtml(siteData.general.brandName)}</span><span class="book-cover-title">${escapeHtml(b.title)}</span><span class="book-cover-ornament" aria-hidden="true"></span></div>`}
-      <div><h3 class="book-info-title">${escapeHtml(b.title)}</h3><p class="book-info-meta">${escapeHtml(b.publisher)} &middot; ${escapeHtml(b.year)}</p></div>
-      <button class="btn-outline" data-book-modal="${idx}">Alıntı &amp; Detay</button>
-    </article>`).join("");
+  grid.innerHTML = (siteData.books || []).map((b, idx) => {
+    const safeUrl = normalizeExternalUrl(b.linkUrl || "");
+    return `
+      <article class="book-card">
+        ${b.coverImage
+          ? `<div class="book-cover book-cover-img-wrap"><img src="${b.coverImage}" alt="${escapeHtml(b.title)}" /></div>`
+          : `<div class="book-cover" style="background: ${b.bg || "linear-gradient(145deg, #2b1d14 0%, #140d09 100%)"};"><span class="book-cover-author">${escapeHtml(siteData.general.brandName)}</span><span class="book-cover-title">${escapeHtml(b.title)}</span><span class="book-cover-ornament" aria-hidden="true"></span></div>`}
+        <div><h3 class="book-info-title">${escapeHtml(b.title)}</h3><p class="book-info-meta">${escapeHtml(b.publisher)} &middot; ${escapeHtml(b.year)}</p></div>
+        <div class="book-actions">
+          <button class="btn-outline" data-book-modal="${idx}">Alıntı &amp; Detay</button>
+          ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline">${escapeHtml(b.linkLabel || "Kitaba Git")} &nearr;</a>` : ""}
+        </div>
+      </article>`;
+  }).join("");
 
   grid.querySelectorAll("[data-book-modal]").forEach((btn) => {
     btn.addEventListener("click", () => openBookModal(Number(btn.dataset.bookModal)));
@@ -313,16 +356,20 @@ function renderVideos() {
     grid.innerHTML = `<p class="page-subtitle">Henüz video eklenmedi.</p>`;
     return;
   }
-  grid.innerHTML = videos.map((v) => `
-    <article class="video-card">
-      ${renderVideoPlayer(v.youtubeUrl, v.title)}
-      <div class="work-meta">
-        ${v.category ? `<span class="work-badge">${escapeHtml(v.category)}</span>` : ""}
-        ${v.date ? `<span>${escapeHtml(v.date)}</span>` : ""}
-      </div>
-      <h3 class="video-card-title">${escapeHtml(v.title)}</h3>
-      ${v.description ? `<p class="video-card-desc">${escapeHtml(v.description)}</p>` : ""}
-    </article>`).join("");
+  grid.innerHTML = videos.map((v) => {
+    const safeUrl = normalizeExternalUrl(v.linkUrl || "");
+    return `
+      <article class="video-card">
+        ${renderVideoPlayer(v.youtubeUrl, v.title)}
+        <div class="work-meta">
+          ${v.category ? `<span class="work-badge">${escapeHtml(v.category)}</span>` : ""}
+          ${v.date ? `<span>${escapeHtml(v.date)}</span>` : ""}
+        </div>
+        <h3 class="video-card-title">${escapeHtml(v.title)}</h3>
+        ${v.description ? `<p class="video-card-desc">${escapeHtml(v.description)}</p>` : ""}
+        ${safeUrl ? `<div class="news-card-footer"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline">${escapeHtml(v.linkLabel || "Bağlantıya Git")} &nearr;</a></div>` : ""}
+      </article>`;
+  }).join("");
 }
 
 function renderNews() {
@@ -344,7 +391,7 @@ function renderNews() {
         </div>
         <h3 class="news-card-title">${escapeHtml(n.title)}</h3>
         ${n.summary ? `<p class="news-card-summary">${escapeHtml(n.summary)}</p>` : ""}
-        ${safeUrl ? `<div class="news-card-footer"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline">Habere Git &nearr;</a></div>` : ""}
+        ${safeUrl ? `<div class="news-card-footer"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline">${escapeHtml(n.linkLabel || "Habere Git")} &nearr;</a></div>` : ""}
       </article>`;
   }).join("");
 }
@@ -356,6 +403,11 @@ function openBookModal(index) {
   document.getElementById("modalBookTitle").textContent = book.title;
   document.getElementById("modalBookQuote").textContent = book.quote ? `“${book.quote}”` : "";
   document.getElementById("modalBookSummary").textContent = book.summary || "";
+  const linkWrap = document.getElementById("modalBookLinkWrap");
+  const safeUrl = normalizeExternalUrl(book.linkUrl || "");
+  linkWrap.innerHTML = safeUrl
+    ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary">${escapeHtml(book.linkLabel || "Kitaba Git")} &nearr;</a>`
+    : "";
   document.getElementById("bookModal").classList.remove("hidden");
 }
 
@@ -382,19 +434,24 @@ function renderCustomPages() {
           ${page.body ? `<div class="custom-page-body">${page.body.split("\n").filter((l) => l.trim()).map((p, idx) => `<p class="${idx === 0 ? "drop-cap" : ""}">${escapeHtml(p)}</p>`).join("")}</div>` : ""}
           ${(page.items || []).length ? `<div class="custom-cards-grid">${page.items.map((card) => {
             const safeLink = normalizeExternalUrl(card.linkUrl || "");
-            return `<article class="custom-item-card">${card.imageUrl ? `<img src="${card.imageUrl}" alt="${escapeHtml(card.title)}" class="custom-item-img" />` : ""}${card.date ? `<span class="timeline-year">${escapeHtml(card.date)}</span>` : ""}<h3 class="training-title">${escapeHtml(card.title)}</h3><p class="training-desc">${escapeHtml(card.description)}</p>${safeLink ? `<div class="news-card-footer"><a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn-outline">Habere Git &nearr;</a></div>` : ""}</article>`;
+            return `<article class="custom-item-card">${card.imageUrl ? `<img src="${card.imageUrl}" alt="${escapeHtml(card.title)}" class="custom-item-img" />` : ""}${card.date ? `<span class="timeline-year">${escapeHtml(card.date)}</span>` : ""}<h3 class="training-title">${escapeHtml(card.title)}</h3><p class="training-desc">${escapeHtml(card.description)}</p>${safeLink ? `<div class="news-card-footer"><a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn-outline">${escapeHtml(card.linkLabel || "Bağlantıya Git")} &nearr;</a></div>` : ""}</article>`;
           }).join("")}</div>` : ""}
         </div>
       </section>`).join("");
 }
 
 function setActiveView(viewId) {
-  const finalId = document.getElementById(`view-${viewId}`) ? viewId : "anasayfa";
-  document.querySelectorAll(".view").forEach((sec) => sec.classList.toggle("active", sec.id === `view-${finalId}`));
-  document.querySelectorAll("[data-nav]").forEach((link) => link.classList.toggle("active", link.getAttribute("data-nav") === finalId));
-  if (finalId === "calismalar") closeWorkReader();
+  const isContact = viewId === "iletisim";
+  const targetView = isContact ? "anasayfa" : (document.getElementById(`view-${viewId}`) ? viewId : "anasayfa");
+  document.querySelectorAll(".view").forEach((sec) => sec.classList.toggle("active", sec.id === `view-${targetView}`));
+  document.querySelectorAll("[data-nav]").forEach((link) => link.classList.toggle("active", link.getAttribute("data-nav") === (isContact ? "iletisim" : targetView)));
+  if (targetView === "calismalar") closeWorkReader();
   closeDrawer();
-  window.scrollTo({ top: 0, behavior: "instant" });
+  if (isContact) {
+    setTimeout(() => document.getElementById("iletisimBolumu")?.scrollIntoView({ behavior: "smooth" }), 80);
+  } else {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 }
 
 function bindNavClicks() {
@@ -426,7 +483,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderAll();
   await loadRemoteData();
   renderAll();
-  renderSplash();
 
   const initialHash = window.location.hash.replace("#", "") || "anasayfa";
   setActiveView(initialHash);
@@ -442,16 +498,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("contactForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("senderName").value.trim();
+    const phone = document.getElementById("senderPhone").value.trim();
     const email = document.getElementById("senderEmail").value.trim();
     const subject = document.getElementById("contactSubject").value;
-    const message = document.getElementById("contactMessage").value.trim();
+    const rawMessage = document.getElementById("contactMessage").value.trim();
     const feedback = document.getElementById("formFeedback");
     const btn = document.getElementById("contactSubmitBtn");
 
-    if (!name || !email || !message) {
-      feedback.textContent = "Lütfen adınız, e-posta adresiniz ve mesaj alanlarını doldurunuz.";
+    if (!name || !phone || !email || !rawMessage) {
+      feedback.textContent = "Lütfen Ad Soyad, Telefon, Mail ve Açıklama alanlarını doldurunuz.";
       return;
     }
+
+    const message = `Telefon: ${phone}\n\n${rawMessage}`;
 
     btn.disabled = true;
     btn.textContent = "Gönderiliyor...";
@@ -459,7 +518,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const res = await fetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message })
+        body: JSON.stringify({ name, phone, email, subject, message })
       });
       if (!res.ok) throw new Error("Gönderim başarısız");
       feedback.textContent = `Teşekkürler ${name}. Mesajınız başarıyla iletildi; en kısa sürede dönüş yapılacaktır.`;

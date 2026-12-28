@@ -41,7 +41,7 @@
         <button class="side-btn" data-tab="egitimler">Eğitimler</button>
         <button class="side-btn" data-tab="kitaplar">Kitaplar</button>
         <button class="side-btn" data-tab="videolar">Videolar (YouTube)</button>
-        <button class="side-btn" data-tab="haberler">Haberler / Basında</button>
+        <button class="side-btn" data-tab="haberler">Basın Arşivi</button>
         <button class="side-btn" data-tab="hakkimda">Hakkımda</button>
         <button class="side-btn" data-tab="mesajlar">Gelen Mesajlar <span id="msgCountBadge" class="badge">0</span></button>
         <button class="side-btn" data-tab="yedek">Yedekleme (JSON)</button>
@@ -59,6 +59,7 @@
           <p class="topbar-user" id="loggedInEmail"></p>
         </div>
         <div class="topbar-actions">
+          <span id="pinnedCountBadge" class="badge" title="Ana sayfaya tutturulan içerik sayısı">Tutturulan: 0/3</span>
           <span id="saveStatus" class="save-status"></span>
           <button id="saveAllBtn" class="btn btn-gold">Değişiklikleri Yayınla</button>
         </div>
@@ -78,35 +79,10 @@
           </div>
 
           <div class="panel-card">
-            <div class="card-head-row">
-              <h3>İlk Açılış Karşılama Ekranı</h3>
-              <label class="checkbox-row">
-                <input type="checkbox" id="sEnabled" checked />
-                Karşılama Ekranını Göster
-              </label>
-            </div>
-            <div class="grid-2">
-              <div class="field"><label>Karşılama Başlığı / İsim</label><input type="text" id="sTitle" placeholder="Dr. Yusuf ERKUL" /></div>
-              <div class="field"><label>Geçiş Butonu Yazısı</label><input type="text" id="sBtnText" placeholder="KEŞFET" /></div>
-            </div>
-            <div class="field"><label>Karşılama Fotoğrafı URL veya Dosya Adı</label><input type="text" id="sPhotoUrl" placeholder="giris-foto.png" /></div>
-            <div class="photo-uploader">
-              <img id="sPhotoPreview" src="giris-foto.png" alt="Karşılama Önizleme" class="photo-preview" />
-              <div>
-                <label class="btn btn-ghost upload-label">Bilgisayardan Yeni Karşılama Fotoğrafı Seç<input type="file" id="sPhotoFile" accept="image/*" hidden /></label>
-                <p class="hint">Seçilen fotoğraf otomatik sıkıştırılır ve Neon veritabanına kaydedilir.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <h3>Ana Sayfa Metinleri &amp; Fotoğraf</h3>
+            <h3>Ana Sayfa Üst Fotoğraf &amp; Metinler</h3>
             <div class="field"><label>Ana Başlık (&lt;strong&gt;...&lt;/strong&gt; kullanabilirsiniz)</label><textarea id="hLead" rows="2"></textarea></div>
             <div class="field"><label>Paragraflar (Her satır yeni paragraf)</label><textarea id="hParagraphs" rows="6"></textarea></div>
-            <div class="grid-2">
-              <div class="field"><label>Ana Buton Yazısı</label><input type="text" id="hPrimaryCta" /></div>
-              <div class="field"><label>Fotoğraf URL veya Dosya Adı</label><input type="text" id="hPhotoUrl" /></div>
-            </div>
+            <div class="field"><label>Üst Fotoğraf URL veya Dosya Adı</label><input type="text" id="hPhotoUrl" /></div>
             <div class="photo-uploader">
               <img id="hPhotoPreview" src="yusuf-erkul.jpg" alt="Önizleme" class="photo-preview" />
               <div>
@@ -119,12 +95,12 @@
 
         <section id="tab-basliklar" class="tab-panel">
           <div class="panel-card">
-            <h3>Mevcut Sabit Menü Başlıkları</h3>
+            <h3>Mevcut Sabit Menü Başlıkları (Üç Çizgi Menüsü)</h3>
             <div class="grid-2" id="fixedNavControls"></div>
           </div>
           <div class="panel-card">
             <div class="card-head-row">
-              <div><h3>Yeni Başlıklar / Özel Sayfalar</h3><p class="hint">Örn: "Duyurular", "Galeri", "Projeler" gibi yeni üst menü başlıkları ekleyin.</p></div>
+              <div><h3>Yeni Başlıklar / Özel Sayfalar</h3><p class="hint">Örn: "Duyurular", "Galeri", "Projeler" gibi yeni menü başlıkları ekleyin.</p></div>
               <button class="btn btn-gold" id="addCustomPageBtn">+ Yeni Başlık Ekle</button>
             </div>
             <div id="customPagesEditor" class="items-stack"></div>
@@ -157,7 +133,7 @@
             <div class="card-head-row">
               <div>
                 <h3>Videolar &amp; YouTube İçerikleri</h3>
-                <p class="hint">YouTube video linki (normal, youtu.be veya Shorts) yapıştırdığınızda sitede otomatik oynatıcı olarak görünür.</p>
+                <p class="hint">YouTube video linki yapıştırdığınızda sitede otomatik oynatıcı olarak görünür.</p>
               </div>
               <button class="btn btn-gold" id="addVideoBtn">+ Yeni Video Ekle</button>
             </div>
@@ -169,8 +145,8 @@
           <div class="panel-card">
             <div class="card-head-row">
               <div>
-                <h3>Basında &amp; Haber Linkleri</h3>
-                <p class="hint">Haber sitelerinde çıkan haberlerinizin başlığını, kaynağını ve linkini ekleyin; sitede tıklanabilir haber kartı olarak görünür.</p>
+                <h3>Basın Arşivi &amp; Haber Linkleri</h3>
+                <p class="hint">Haber linkini yapıştırdığınızda başlık, özet ve görsel otomatik çekilir.</p>
               </div>
               <button class="btn btn-gold" id="addNewsBtn">+ Yeni Haber Ekle</button>
             </div>

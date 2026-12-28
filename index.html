@@ -4,35 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dr.Yusuf ERKUL — Çalışmalar, Eğitimler ve Kitaplar</title>
-  <meta name="description" content="Dr.Yusuf ERKUL kişisel web sitesi: Akademik çalışmalar, eğitim programları, kitaplar, videolar, haberler ve biyografi." />
+  <meta name="description" content="Dr.Yusuf ERKUL kişisel web sitesi: Akademik çalışmalar, eğitim programları, kitaplar, videolar, basın arşivi ve iletişim." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- İlk Açılış Karşılama Ekranı -->
-  <div id="splashScreen" class="splash-screen" role="dialog" aria-label="Karşılama Ekranı">
-    <div class="splash-inner">
-      <div class="splash-photo-frame">
-        <img alt="Dr. Yusuf ERKUL" class="splash-photo" style="opacity: 0; transition: opacity 0.35s ease;" />
-      </div>
-      <div class="splash-footer">
-        <p class="splash-name">Dr. Yusuf ERKUL</p>
-        <button id="enterSiteBtn" class="splash-btn" type="button">
-          KEŞFET <span aria-hidden="true">&rarr;</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
       <a href="#anasayfa" class="brand" data-nav="anasayfa" aria-label="Ana Sayfa">
         <span class="brand-name" id="brandNameText">Dr.Yusuf ERKUL</span>
         <span class="brand-underline" aria-hidden="true"></span>
       </a>
-      <nav class="desktop-nav" id="desktopNav" aria-label="Ana Menü"></nav>
       <button class="menu-toggle" id="menuToggle" aria-label="Menüyü Aç" aria-expanded="false" aria-controls="mobileDrawer">
         <span></span><span></span><span></span>
       </button>
@@ -40,7 +24,7 @@
   </header>
 
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
-  <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true" aria-label="Mobil Menü">
+  <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true" aria-label="Menü">
     <div class="drawer-header">
       <span class="drawer-brand" id="drawerBrandText">Dr.Yusuf ERKUL</span>
       <button class="drawer-close" id="drawerClose" aria-label="Menüyü Kapat">&times;</button>
@@ -51,20 +35,76 @@
   <main id="appMain">
     <section id="view-anasayfa" class="view active" aria-label="Ana Sayfa">
       <div class="hero-stage">
-        <div class="hero-grid">
-          <div class="hero-content">
-            <div class="hero-quote-block" id="heroQuoteBlock"></div>
-            <div class="hero-signature" aria-label="Yusuf imzası">
-              <svg viewBox="0 0 240 82" width="168" height="58" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path class="sig-path" d="M22 18 C24 34, 30 46, 38 42 C46 38, 52 24, 54 14 C50 38, 43 60, 34 72 C29 78, 22 76, 26 66 C32 54, 48 44, 62 39 C64 46, 68 50, 74 47 C79 44, 82 37, 83 34 C83 41, 86 47, 92 46 C98 45, 102 38, 105 33 C109 30, 113 33, 110 38 C108 42, 114 45, 119 42 C125 39, 129 33, 130 33 C130 40, 133 46, 139 44 C144 42, 148 36, 150 32 C150 40, 153 45, 159 43 C166 40, 173 25, 177 16 C180 10, 173 14, 170 28 C166 44, 162 63, 158 72 C156 76, 163 62, 174 46 C184 36, 196 34, 214 33"
-                      stroke="#f2eadf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-            <div class="hero-actions" id="heroActions"></div>
-          </div>
+        <div class="hero-vertical">
           <div class="hero-photo-wrap">
             <img src="yusuf-erkul.jpg" alt="Dr. Yusuf ERKUL" class="hero-photo" id="heroPhotoImg" />
           </div>
+
+          <div class="hero-signature" aria-label="Dr. Yusuf Erkul imzası">
+            <svg class="signature-svg" viewBox="0 0 520 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="50%" y="68" text-anchor="middle" class="sig-text">Dr. Yusuf Erkul</text>
+              <path class="sig-underline" d="M110 92 Q 260 76, 410 90" stroke="#c9935b" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <div class="hero-content">
+            <div class="hero-quote-block" id="heroQuoteBlock"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ana Sayfaya Tutturulan 3 İçerik -->
+      <div id="pinnedShowcase" class="page-container pinned-section hidden">
+        <div class="page-header">
+          <p class="page-eyebrow">Öne Çıkanlar</p>
+          <h2 class="page-title">Seçilmiş Paylaşımlar</h2>
+        </div>
+        <div id="pinnedGrid" class="pinned-grid"></div>
+      </div>
+
+      <!-- İletişim Alanı -->
+      <div class="page-container home-contact-wrap" id="iletisimBolumu">
+        <hr class="section-divider" style="margin-top: 0;" />
+        <div class="contact-section">
+          <div class="contact-intro">
+            <p class="page-eyebrow">İletişim</p>
+            <h3 class="contact-title">Bize Ulaşın</h3>
+            <p class="contact-desc">Akademik çalışmalar, seminer ve eğitim talepleri, kitaplar ya da basın iletişimi için aşağıdaki formu doldurabilirsiniz.</p>
+          </div>
+          <form id="contactForm" class="contact-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="senderName">Ad Soyad</label>
+                <input type="text" id="senderName" name="senderName" required placeholder="Örn. Ahmet Yılmaz" />
+              </div>
+              <div class="form-group">
+                <label for="senderPhone">Telefon</label>
+                <input type="tel" id="senderPhone" name="senderPhone" required placeholder="05XX XXX XX XX" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="senderEmail">Mail (E-posta)</label>
+                <input type="email" id="senderEmail" name="senderEmail" required placeholder="ornek@eposta.com" />
+              </div>
+              <div class="form-group">
+                <label for="contactSubject">Konu</label>
+                <select id="contactSubject" name="contactSubject">
+                  <option value="Genel">Genel</option>
+                  <option value="Çalışmalar">Çalışmalar</option>
+                  <option value="Eğitim Talebi">Eğitim Talebi</option>
+                  <option value="Kitaplar">Kitaplar</option>
+                  <option value="Basın / Röportaj">Basın / Röportaj</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contactMessage">Açıklama</label>
+              <textarea id="contactMessage" name="contactMessage" rows="5" required placeholder="Açıklamanızı veya mesajınızı buraya yazabilirsiniz..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary" id="contactSubmitBtn">Mesajı Gönder</button>
+            <p id="formFeedback" class="form-feedback" role="status" aria-live="polite"></p>
+          </form>
         </div>
       </div>
     </section>
@@ -118,18 +158,18 @@
       </div>
     </section>
 
-    <section id="view-haberler" class="view" aria-label="Haberler ve Basında">
+    <section id="view-haberler" class="view" aria-label="Basın Arşivi">
       <div class="page-container">
         <div class="page-header">
           <p class="page-eyebrow">Basında &amp; Duyurular</p>
-          <h2 class="page-title" id="newsPageTitle">Haberler</h2>
+          <h2 class="page-title" id="newsPageTitle">Basın Arşivi</h2>
           <p class="page-subtitle">Basında yer alan haberler, röportajlar ve güncel bağlantılar.</p>
         </div>
         <div id="newsGrid" class="news-grid"></div>
       </div>
     </section>
 
-    <section id="view-hakkimda" class="view" aria-label="Hakkımda ve İletişim">
+    <section id="view-hakkimda" class="view" aria-label="Hakkımda">
       <div class="page-container">
         <div class="page-header">
           <p class="page-eyebrow">Biyografi</p>
@@ -146,43 +186,6 @@
             <ul class="timeline-list" id="careerTimeline"></ul>
           </div>
         </div>
-
-        <hr class="section-divider" />
-
-        <div class="contact-section" id="iletisimBolumu">
-          <div class="contact-intro">
-            <p class="page-eyebrow">İletişim</p>
-            <h3 class="contact-title">Bir Not Bırakın</h3>
-            <p class="contact-desc">Akademik çalışmalar, seminer ve eğitim talepleri ya da kitaplar hakkında doğrudan mesaj iletebilirsiniz.</p>
-          </div>
-          <form id="contactForm" class="contact-form" novalidate>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="senderName">Adınız Soyadınız</label>
-                <input type="text" id="senderName" name="senderName" required placeholder="Örn. Ahmet Yılmaz" />
-              </div>
-              <div class="form-group">
-                <label for="senderEmail">E-posta Adresiniz</label>
-                <input type="email" id="senderEmail" name="senderEmail" required placeholder="ornek@eposta.com" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="contactSubject">Konu</label>
-              <select id="contactSubject" name="contactSubject">
-                <option value="Genel">Genel</option>
-                <option value="Çalışmalar">Çalışmalar</option>
-                <option value="Eğitim Talebi">Eğitim Talebi</option>
-                <option value="Kitaplar">Kitaplar</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="contactMessage">Mesajınız</label>
-              <textarea id="contactMessage" name="contactMessage" rows="5" required placeholder="Mesajınızı buraya yazabilirsiniz..."></textarea>
-            </div>
-            <button type="submit" class="btn-primary" id="contactSubmitBtn">Mesajı Gönder</button>
-            <p id="formFeedback" class="form-feedback" role="status" aria-live="polite"></p>
-          </form>
-        </div>
       </div>
     </section>
 
@@ -196,6 +199,7 @@
       <h3 class="modal-title" id="modalBookTitle"></h3>
       <blockquote class="modal-quote" id="modalBookQuote"></blockquote>
       <p class="modal-summary" id="modalBookSummary"></p>
+      <div id="modalBookLinkWrap" style="margin-top: 1.4rem;"></div>
     </div>
   </div>
 
@@ -211,21 +215,6 @@
     </div>
   </footer>
 
-  <script>
-    (function () {
-      const splash = document.getElementById("splashScreen");
-      const enterBtn = document.getElementById("enterSiteBtn");
-      if (!splash || !enterBtn) return;
-
-      document.body.style.overflow = "hidden";
-
-      enterBtn.addEventListener("click", () => {
-        splash.classList.add("splash-hide");
-        document.body.style.overflow = "";
-        setTimeout(() => splash.remove(), 550);
-      });
-    })();
-  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

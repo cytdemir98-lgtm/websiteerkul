@@ -83,11 +83,14 @@ main { flex: 1; width: 100%; }
 .hero-signature.animate { opacity: 1; }
 .signature-svg { width: min(500px, 94vw); height: auto; overflow: visible; }
 .sig-text {
-  font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
-  font-size: 58px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 56px;
+  letter-spacing: 0.03em;
   fill: transparent;
   stroke: #f2eadf;
-  stroke-width: 1.25;
+  stroke-width: 1.1;
   stroke-dasharray: 1200;
   stroke-dashoffset: 1200;
 }

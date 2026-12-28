@@ -143,8 +143,13 @@ function renderHero() {
     `<h1 class="hero-lead">${hero.lead}</h1>` +
     (hero.paragraphs || []).map((p) => `<p class="hero-paragraph">${p}</p>`).join("");
   const photo = document.getElementById("heroPhotoImg");
+  photo.onload = () => { photo.style.opacity = "1"; };
+  photo.onerror = () => { photo.style.opacity = "1"; };
   photo.src = hero.photoUrl || "yusuf-erkul.jpg";
   photo.alt = hero.photoAlt || siteData.general.brandName;
+  if (photo.complete && photo.naturalWidth > 0) {
+    photo.style.opacity = "1";
+  }
 }
 
 function renderPinnedShowcase() {
@@ -480,7 +485,6 @@ function closeDrawer() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  renderAll();
   await loadRemoteData();
   renderAll();
 

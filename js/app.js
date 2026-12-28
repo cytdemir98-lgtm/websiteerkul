@@ -142,13 +142,31 @@ function renderHero() {
   document.getElementById("heroQuoteBlock").innerHTML =
     `<h1 class="hero-lead">${hero.lead}</h1>` +
     (hero.paragraphs || []).map((p) => `<p class="hero-paragraph">${p}</p>`).join("");
+
   const photo = document.getElementById("heroPhotoImg");
-  photo.onload = () => { photo.style.opacity = "1"; };
-  photo.onerror = () => { photo.style.opacity = "1"; };
+  const sigWrap = document.querySelector(".hero-signature");
+  const contentWrap = document.querySelector(".hero-content");
+
+  let started = false;
+  const startHeroSequence = () => {
+    if (started) return;
+    started = true;
+    photo.style.opacity = "1";
+    setTimeout(() => {
+      if (sigWrap) sigWrap.classList.add("animate");
+    }, 450);
+    setTimeout(() => {
+      if (contentWrap) contentWrap.classList.add("visible");
+    }, 900);
+  };
+
+  photo.onload = startHeroSequence;
+  photo.onerror = startHeroSequence;
   photo.src = hero.photoUrl || "yusuf-erkul.jpg";
   photo.alt = hero.photoAlt || siteData.general.brandName;
+
   if (photo.complete && photo.naturalWidth > 0) {
-    photo.style.opacity = "1";
+    startHeroSequence();
   }
 }
 

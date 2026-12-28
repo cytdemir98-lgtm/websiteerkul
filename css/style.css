@@ -45,13 +45,14 @@ main { flex: 1; width: 100%; }
 @keyframes viewFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* Ana Sayfa — Fotoğraf Üstte, Hareketli İmza Altta */
-.hero-stage { position: relative; min-height: calc(100svh - 32px); display: flex; align-items: center; justify-content: center; padding: calc(var(--header-height) + 1.5rem) clamp(1rem, 4vw, 3rem) 3rem; background: radial-gradient(circle at 50% 25%, #1d1611 0%, #090706 72%); }
+.hero-stage { position: relative; min-height: calc(100svh - 32px); display: flex; align-items: center; justify-content: center; padding: calc(var(--header-height) + 1.5rem) clamp(1rem, 4vw, 3rem) 3rem; background-color: var(--bg-deep); }
 .hero-vertical { width: 100%; max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.35rem; }
-.hero-photo-wrap { display: flex; justify-content: center; align-items: center; width: 100%; }
-.hero-photo { display: block; width: auto; max-width: min(460px, 88vw); height: auto; max-height: 54svh; object-fit: contain; border-radius: 14px; border: 1px solid rgba(201, 147, 91, 0.28); box-shadow: 0 26px 65px rgba(0, 0, 0, 0.8); }
+.hero-photo-wrap { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 36svh; }
+.hero-photo { display: block; width: auto; max-width: min(460px, 88vw); height: auto; max-height: 54svh; object-fit: contain; border: none; border-radius: 0; box-shadow: none; opacity: 0; transition: opacity 0.45s ease; }
 
-/* Hareketli İmza */
-.hero-signature { width: 100%; display: flex; justify-content: center; margin: 0.15rem 0 0.35rem; }
+/* Hareketli İmza — Fotoğraf Yüklendikten Sonra Başlar */
+.hero-signature { width: 100%; display: flex; justify-content: center; margin: 0.15rem 0 0.35rem; opacity: 0; transition: opacity 0.25s ease; }
+.hero-signature.animate { opacity: 1; }
 .signature-svg { width: min(460px, 92vw); height: auto; overflow: visible; }
 .sig-text {
   font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
@@ -61,18 +62,23 @@ main { flex: 1; width: 100%; }
   stroke-width: 1.25;
   stroke-dasharray: 900;
   stroke-dashoffset: 900;
-  animation: drawSigText 2.8s cubic-bezier(0.35, 0, 0.25, 1) 0.2s forwards, fillSigText 0.9s ease 2.2s forwards;
 }
 .sig-underline {
   stroke-dasharray: 340;
   stroke-dashoffset: 340;
-  animation: drawSigLine 1.2s ease 2.1s forwards;
+}
+.hero-signature.animate .sig-text {
+  animation: drawSigText 2.8s cubic-bezier(0.35, 0, 0.25, 1) forwards, fillSigText 0.9s ease 2s forwards;
+}
+.hero-signature.animate .sig-underline {
+  animation: drawSigLine 1.2s ease 1.9s forwards;
 }
 @keyframes drawSigText { to { stroke-dashoffset: 0; } }
 @keyframes fillSigText { to { fill: #f2eadf; stroke-width: 0.4; } }
 @keyframes drawSigLine { to { stroke-dashoffset: 0; } }
 
-.hero-content { max-width: 680px; width: 100%; }
+.hero-content { max-width: 680px; width: 100%; opacity: 0; transform: translateY(10px); transition: opacity 0.55s ease, transform 0.55s ease; }
+.hero-content.visible { opacity: 1; transform: translateY(0); }
 .hero-quote-block { display: flex; flex-direction: column; gap: 0.95rem; }
 .hero-lead { font-family: var(--font-display); font-size: clamp(1.55rem, 3vw, 2.45rem); font-weight: 400; font-style: italic; line-height: 1.28; color: var(--text-primary); }
 .hero-lead strong { font-weight: 600; color: #fff8ee; }
@@ -224,7 +230,8 @@ main { flex: 1; width: 100%; }
 
   .hero-stage { min-height: auto; padding: calc(var(--header-height) + 1rem) 1rem 2rem; }
   .hero-vertical { gap: 1rem; }
-  .hero-photo { max-width: 86vw; max-height: 44svh; border-radius: 12px; }
+  .hero-photo-wrap { min-height: 30svh; }
+  .hero-photo { max-width: 86vw; max-height: 44svh; border: none; border-radius: 0; box-shadow: none; }
   .signature-svg { width: min(360px, 92vw); }
 
   .page-container { padding: calc(var(--header-height) + 2rem) 1rem 3.5rem; }
